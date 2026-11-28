@@ -81,6 +81,23 @@
       background: #cbd5cb;
       border-radius: 9999px;
     }
+
+    /* Impressão de Recibo / Pedido */
+    #print-receipt-sheet {
+      display: none;
+    }
+    @media print {
+      body > *:not(#print-receipt-sheet) {
+        display: none !important;
+      }
+      #print-receipt-sheet {
+        display: block !important;
+        padding: 16px;
+        color: #000;
+        background: #fff;
+        font-family: 'DM Sans', sans-serif;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -125,7 +142,7 @@
           class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm transition cursor-pointer"
         >
           <i class="fa-solid fa-download"></i>
-          <span>Baixar no Celular</span>
+          <span>Baixar no Chrome</span>
         </button>
 
         <div id="session-controls" class="hidden items-center gap-2 flex-wrap">
@@ -162,8 +179,8 @@
   >
     <div class="max-w-7xl mx-auto px-0 sm:px-2 lg:px-4 flex items-center justify-between gap-3 flex-wrap text-xs sm:text-sm">
       <div class="flex items-center gap-2.5">
-        <i class="fa-solid fa-mobile-screen-button text-emerald-300 text-base"></i>
-        <span><strong>Instale o App Marmitas Fit da Nanda</strong> no ecrã inicial para acesso rápido e modo offline.</span>
+        <i class="fa-brands fa-chrome text-emerald-300 text-base"></i>
+        <span><strong>Instale no Chrome</strong> para abrir como aplicativo na tela inicial e usar offline.</span>
       </div>
       <div class="flex items-center gap-2">
         <button
@@ -171,7 +188,7 @@
           onclick="triggerNativeOrModalInstall()"
           class="bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold px-3.5 py-1.5 rounded-lg cursor-pointer"
         >
-          Instalar agora
+          Instalar no Chrome
         </button>
         <button
           type="button"
@@ -209,8 +226,8 @@
             onclick="triggerNativeOrModalInstall()"
             class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
           >
-            <i class="fa-solid fa-mobile-screen-button"></i>
-            <span>Instalar / Baixar no Celular</span>
+            <i class="fa-brands fa-chrome"></i>
+            <span>Instalar / Baixar no Chrome</span>
           </button>
           <button
             type="button"
@@ -402,15 +419,25 @@
       <!-- CLIENT TAB 2: CART, DELIVERY & PAYMENT -->
       <section id="client-tab-cart" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <h2 class="text-lg font-extrabold">Itens do Seu Pedido</h2>
-            <button
-              type="button"
-              onclick="switchClientTab('menu')"
-              class="text-xs font-bold text-[var(--brand-primary)] hover:underline cursor-pointer"
-            >
-              + Adicionar mais itens
-            </button>
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onclick="printDraftReceipt()"
+                class="text-xs font-extrabold text-slate-700 hover:text-[var(--brand-dark)] bg-[#f3f1ec] px-3 py-1.5 rounded-lg cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-print"></i>
+                <span>Imprimir Rascunho</span>
+              </button>
+              <button
+                type="button"
+                onclick="switchClientTab('menu')"
+                class="text-xs font-bold text-[var(--brand-primary)] hover:underline cursor-pointer"
+              >
+                + Adicionar mais itens
+              </button>
+            </div>
           </div>
           <div id="cart-items-list" class="space-y-3"></div>
         </div>
@@ -589,7 +616,7 @@
             <i class="fa-solid fa-address-book mr-1"></i>CRM Clientes &amp; Leads
           </button>
           <button type="button" data-admintab="orders" onclick="switchAdminTab('orders')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-            <i class="fa-solid fa-clipboard-list mr-1"></i>Pedidos
+            <i class="fa-solid fa-clipboard-list mr-1"></i>Pedidos &amp; Recibos
           </button>
           <button type="button" data-admintab="menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
             <i class="fa-solid fa-utensils mr-1"></i>Cardápio &amp; Ingredientes
@@ -610,7 +637,7 @@
             <i class="fa-solid fa-comments mr-1"></i>Mural &amp; Feedbacks
           </button>
           <button type="button" data-admintab="backup" onclick="switchAdminTab('backup')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-            <i class="fa-solid fa-database mr-1"></i>Backup &amp; Dados
+            <i class="fa-solid fa-database mr-1"></i>Backup, PWA &amp; Dados
           </button>
         </div>
       </div>
@@ -698,6 +725,14 @@
                 <option value="Cliente Ativo">Cliente Ativo</option>
                 <option value="Recorrente / VIP">Recorrente / VIP</option>
               </select>
+              <button
+                type="button"
+                onclick="exportCrmLeadsCSV()"
+                class="px-3.5 py-1.5 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-file-csv"></i>
+                <span>Exportar Leads CSV</span>
+              </button>
             </div>
           </div>
           <div id="crm-leads-list" class="space-y-3"></div>
@@ -707,7 +742,7 @@
       <!-- ADMIN 1: ORDERS -->
       <section id="admin-sec-orders" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-lg font-extrabold">Gestão de Pedidos</h2>
+          <h2 class="text-lg font-extrabold">Gestão de Pedidos &amp; Recibos</h2>
           <select id="admin-order-filter" onchange="renderAdminOrders()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
             <option value="ALL">Todos os status</option>
             <option value="Novo">Novo</option>
@@ -988,485 +1023,4 @@
       </section>
 
       <!-- ADMIN 7: FEEDBACK MODERATION -->
-      <section id="admin-sec-feedback" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
-        <h2 class="text-lg font-extrabold">Mural &amp; Sugestões dos Clientes</h2>
-        <div id="admin-feedback-list" class="space-y-3"></div>
-      </section>
-
-      <!-- ADMIN 8: BACKUP & RESET -->
-      <section id="admin-sec-backup" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
-        <h2 class="text-lg font-extrabold">Backup &amp; Restauração de Dados</h2>
-        <div class="flex flex-wrap gap-3">
-          <button type="button" onclick="exportFullBackupJSON()" class="px-4 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white font-extrabold text-xs sm:text-sm cursor-pointer">
-            <i class="fa-solid fa-download mr-1.5"></i>Exportar Backup Completo (JSON)
-          </button>
-          <label class="px-4 py-2.5 rounded-xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
-            <i class="fa-solid fa-upload mr-1.5"></i>Importar Backup (JSON)
-            <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
-          </label>
-          <button type="button" onclick="resetAllSystemData()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
-            <i class="fa-solid fa-rotate-left mr-1.5"></i>Restaurar Padrão Inicial
-          </button>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <!-- MOBILE & TABLET BOTTOM NAVIGATION BAR -->
-  <nav
-    id="mobile-bottom-nav"
-    class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[var(--brand-border)] shadow-lg safe-bottom-nav"
-    aria-label="Navegação rápida"
-  >
-    <div id="mobile-nav-items" class="max-w-lg mx-auto grid grid-cols-4 text-center"></div>
-  </nav>
-
-  <!-- ITEM CUSTOMIZATION MODAL -->
-  <div id="customize-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-white border border-[var(--brand-border)] rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="bg-[var(--brand-dark)] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[var(--brand-accent)]">
-        <div>
-          <span id="cust-cat" class="text-[10px] font-bold uppercase tracking-wider text-emerald-300"></span>
-          <h3 id="cust-title" class="text-base sm:text-lg font-extrabold"></h3>
-        </div>
-        <button type="button" onclick="closeCustomizeModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1">
-        <p id="cust-desc" class="text-xs sm:text-sm text-slate-600"></p>
-
-        <div>
-          <label class="block text-xs font-extrabold uppercase text-rose-700 mb-2">
-            <i class="fa-solid fa-minus-circle mr-1"></i>Retirar Ingredientes
-          </label>
-          <div id="cust-remove-list" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-extrabold uppercase text-[var(--brand-primary)] mb-2">
-            <i class="fa-solid fa-plus-circle mr-1"></i>Adicionar Ingredientes Extras
-          </label>
-          <div id="cust-add-list" class="space-y-1.5"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observações Livres</label>
-          <input type="text" id="cust-notes" placeholder="Ex.: Caprichar no tempero, enviar separado..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-
-        <div class="flex items-center justify-between bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)]">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="changeCustQty(-1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold cursor-pointer">-</button>
-            <span id="cust-qty" class="w-7 text-center font-extrabold text-sm">1</span>
-            <button type="button" onclick="changeCustQty(1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold cursor-pointer">+</button>
-          </div>
-          <div class="text-right">
-            <span class="text-[11px] text-slate-500 block">Total do item</span>
-            <span id="cust-total-price" class="text-base font-extrabold text-[var(--brand-primary)]">R$ 0,00</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button type="button" onclick="closeCustomizeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold cursor-pointer">
-          Cancelar
-        </button>
-        <button type="button" onclick="confirmAddCustomizedToCart()" class="px-5 py-2 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
-          Adicionar ao Pedido
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- INSTALL / DOWNLOAD MODAL -->
-  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-white border border-[var(--brand-border)] rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div class="bg-[var(--brand-dark)] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[var(--brand-accent)]">
-        <h3 class="text-base sm:text-lg font-extrabold">Baixar / Instalar / Compartilhar</h3>
-        <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700">
-        <button
-          type="button"
-          id="modal-native-install-btn"
-          onclick="promptBeforeInstall()"
-          class="hidden w-full py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold cursor-pointer"
-        >
-          <i class="fa-solid fa-download mr-1.5"></i>Instalar Aplicativo Agora
-        </button>
-        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-xs text-amber-950">
-          Se o menu nativo disser <em>"Não é possível instalar o app"</em>, abra a ligação diretamente no <strong>Google Chrome</strong> (pelo menu <strong>⋮ → Abrir no Chrome</strong>) para instalar como aplicativo.
-        </div>
-        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
-          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-brands fa-android text-[#15803d] mr-1"></i>Android (Google Chrome)</p>
-          <p>Abra no Chrome → toque nos <strong>três pontos (⋮)</strong> → toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar ao ecrã inicial</strong>.</p>
-        </div>
-        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
-          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-brands fa-apple text-slate-800 mr-1"></i>iPhone / iPad (Safari)</p>
-          <p>Abra no Safari → toque em <strong>Partilhar</strong> → toque em <strong>Adicionar ao Ecrã Principal</strong>.</p>
-        </div>
-        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
-          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-solid fa-desktop text-slate-800 mr-1"></i>Computador (Chrome / Edge)</p>
-          <p>Clique no ícone de <strong>instalar</strong> na barra de endereço ou abra o menu do navegador para instalar na área de trabalho.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button
-            type="button"
-            onclick="shareApp()"
-            class="py-2.5 px-3 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>Compartilhar link</span>
-          </button>
-          <button
-            type="button"
-            onclick="downloadAppHtmlFile()"
-            class="py-2.5 px-3 rounded-xl border border-[var(--brand-border)] bg-white hover:bg-slate-50 text-[var(--brand-dark)] font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <i class="fa-solid fa-file-arrow-down text-[var(--brand-accent)]"></i>
-            <span>Baixar ficheiro (.html)</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const DB_KEY = 'marmitas_fit_nanda_pwa_v3';
-
-    const DEFAULT_MENU = [
-      { id: 'm-250', name: 'Marmita Fit 250g', category: 'Marmitas & Caldos', price: 15.50, desc: 'Porção individual equilibrada (250g).', removable: ['cebola', 'alho', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
-      { id: 'm-500', name: 'Marmita Fit 500g', category: 'Marmitas & Caldos', price: 23.50, desc: 'Porção reforçada para almoço ou pós-treino (500g).', removable: ['cebola', 'alho', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
-      { id: 'm-400', name: 'Marmita Cardapiada 400g', category: 'Marmitas & Caldos', price: null, desc: 'Opções especiais conforme o cardápio da semana (400g). Sob consulta.', removable: ['cebola', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
-      { id: 'c-canja', name: 'Canjas e Sopas 500ml', category: 'Marmitas & Caldos', price: null, desc: 'Canjas e sopas artesanais em pote de 500ml. Sob consulta.', removable: ['cebola', 'cheiro-verde', 'macarrão', 'legumes'], img: '' },
-      { id: 'c-caldo', name: 'Caldos 500ml', category: 'Marmitas & Caldos', price: null, desc: 'Caldos quentes e encorpados em pote de 500ml. Sob consulta.', removable: ['cebola', 'bacon', 'cheiro-verde'], img: '' },
-      { id: 'combo-20', name: 'Combo Semanal 20 Itens', category: 'Marmitas & Caldos', price: 229.90, desc: '5 marmitinhas 250g + 5 sanduíches naturais + 5 saladas de frutas + 5 saladas in natura.', removable: ['cebola', 'tomate', 'azeitona', 'pimentão'], img: '' },
-
-      { id: 's-pao-pic-trad', name: 'Pão Picante Tradicional (4L)', category: 'Salgados 4 Litros', price: 78.00, desc: 'Forma de 4 litros — Pão Picante Tradicional.', removable: ['azeitona', 'tomate', 'pimentão', 'cebola'], img: '' },
-      { id: 's-pao-pic-frango', name: 'Pão Picante de Frango (4L)', category: 'Salgados 4 Litros', price: 78.00, desc: 'Forma de 4 litros — Pão Picante de Frango.', removable: ['azeitona', 'tomate', 'pimentão', 'milho'], img: '' },
-      { id: 's-past-frango', name: 'Pastelão de Frango (4L)', category: 'Salgados 4 Litros', price: 67.00, desc: 'Forma de 4 litros — Pastelão de Frango.', removable: ['azeitona', 'milho', 'cebola', 'cheiro-verde'], img: '' },
-      { id: 's-past-carne', name: 'Pastelão de Carne (4L)', category: 'Salgados 4 Litros', price: 70.00, desc: 'Forma de 4 litros — Pastelão de Carne.', removable: ['azeitona', 'tomate', 'cebola', 'cheiro-verde'], img: '' },
-      { id: 's-cachorrao', name: 'Cachorrão (4L)', category: 'Salgados 4 Litros', price: 67.00, desc: 'Forma de 4 litros — Cachorrão.', removable: ['milho', 'ervilha', 'tomate', 'batata palha'], img: '' },
-      { id: 's-pao-quente', name: 'Pão Quente (4L)', category: 'Salgados 4 Litros', price: 80.00, desc: 'Forma de 4 litros — Pão Quente.', removable: ['azeitona', 'tomate', 'orégano'], img: '' },
-      { id: 's-pao-quente-frango', name: 'Pão Quente de Frango (4L)', category: 'Salgados 4 Litros', price: 70.00, desc: 'Forma de 4 litros — Pão Quente de Frango.', removable: ['azeitona', 'milho', 'cebola'], img: '' },
-      { id: 's-pao-broc-bacon', name: 'Pão Quente de Brócolis e Bacon (4L)', category: 'Salgados 4 Litros', price: 85.00, desc: 'Forma de 4 litros — Pão Quente de Brócolis e Bacon.', removable: ['bacon', 'brócolis', 'alho'], img: '' },
-      { id: 's-pao-broc-palmito', name: 'Pão Quente de Brócolis e Palmito (4L)', category: 'Salgados 4 Litros', price: 85.00, desc: 'Forma de 4 litros — Pão Quente de Brócolis e Palmito.', removable: ['palmito', 'brócolis', 'alho'], img: '' },
-      { id: 's-las-frango', name: 'Lasanha de Frango (4L)', category: 'Salgados 4 Litros', price: 90.00, desc: 'Forma de 4 litros — Lasanha de Frango.', removable: ['presunto', 'orégano', 'molho'], img: '' },
-      { id: 's-las-carne', name: 'Lasanha de Carne (4L)', category: 'Salgados 4 Litros', price: 92.00, desc: 'Forma de 4 litros — Lasanha de Carne.', removable: ['presunto', 'orégano', 'molho'], img: '' },
-      { id: 's-past-vegano', name: 'Pastelão Vegano (4L)', category: 'Salgados 4 Litros', price: 50.00, desc: 'Forma de 4 litros — Pastelão Vegano.', removable: ['azeitona', 'milho', 'cebola', 'pimentão'], img: '' },
-
-      { id: 'd-bolo-ingles', name: 'Bolo Inglês', category: 'Doces', price: 25.00, desc: 'Bolo caseiro fofinho estilo inglês.', removable: ['frutas cristalizadas'], img: '' },
-      { id: 'd-bolo-mesclado', name: 'Bolo Mesclado', category: 'Doces', price: 25.00, desc: 'Massa mesclada de baunilha e chocolate.', removable: [], img: '' },
-      { id: 'd-bolo-laranja', name: 'Bolo de Laranja', category: 'Doces', price: 25.00, desc: 'Bolo caseiro aromático de laranja.', removable: [], img: '' },
-      { id: 'd-nega-media', name: 'Nega Maluca Média', category: 'Doces', price: 65.00, desc: 'Bolo de chocolate cobertura tradicional (tamanho médio).', removable: ['granulado'], img: '' },
-      { id: 'd-nega-recheada', name: 'Nega Maluca Recheada', category: 'Doces', price: 100.00, desc: 'Versão especial recheada e coberta.', removable: ['granulado'], img: '' },
-      { id: 'd-sagu', name: 'Sagu 500ml', category: 'Doces', price: 12.00, desc: 'Sagu caseiro em pote de 500ml.', removable: ['cravo', 'canela'], img: '' },
-      { id: 'd-pudim', name: 'Pudim de Leite Padrão', category: 'Doces', price: 55.00, desc: 'Pudim de leite condensado tamanho padrão.', removable: ['calda'], img: '' },
-      { id: 'd-torta-4l', name: 'Torta de Bolacha (4L)', category: 'Doces', price: 100.00, desc: 'Torta de bolacha tamanho família (4 litros).', removable: [], img: '' },
-      { id: 'd-torta-250', name: 'Torta de Bolacha (250g)', category: 'Doces', price: 12.00, desc: 'Porção individual de torta de bolacha (250g).', removable: [], img: '' },
-
-      { id: 'ss-frutas', name: 'Salada de Frutas', category: 'Saladas & Sanduíches', price: 18.00, desc: 'Mix de frutas frescas picadas.', removable: ['banana', 'mamão', 'abacaxi', 'uva'], img: '' },
-      { id: 'ss-in-natura', name: 'Salada In Natura', category: 'Saladas & Sanduíches', price: 10.00, desc: 'Folhas e vegetais frescos selecionados.', removable: ['tomate', 'cebola', 'pepino'], img: '' },
-      { id: 'ss-cenoura-peru', name: 'Sanduíche Natural Cenoura com Peito de Peru', category: 'Saladas & Sanduíches', price: 13.90, desc: 'Acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'cenoura', 'maionese'], img: '' },
-      { id: 'ss-frango-cremoso', name: 'Frango Cremoso', category: 'Saladas & Sanduíches', price: 14.50, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'milho'], img: '' },
-      { id: 'ss-trad-pres-queijo', name: 'Tradicional Presunto e Queijo', category: 'Saladas & Sanduíches', price: 10.00, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'presunto', 'queijo'], img: '' },
-      { id: 'ss-atum', name: 'Atum', category: 'Saladas & Sanduíches', price: 16.80, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'azeitona'], img: '' },
-      { id: 'ss-pao-frances-ovo', name: 'Pão Francês, Ovo e Queijo', category: 'Saladas & Sanduíches', price: 12.50, desc: 'Pão francês quentinho com ovo e queijo.', removable: ['ovo', 'queijo'], img: '' }
-    ];
-
-    const DEFAULT_EXTRAS = [
-      { id: 'ex-1', name: 'Frango desfiado extra', price: 4.50 },
-      { id: 'ex-2', name: 'Queijo mussarela extra', price: 3.50 },
-      { id: 'ex-3', name: 'Ovo cozido (unidade)', price: 2.00 },
-      { id: 'ex-4', name: 'Mix chia / linhaça', price: 2.00 },
-      { id: 'ex-5', name: 'Bacon crocante extra', price: 4.00 },
-      { id: 'ex-6', name: 'Molho especial da casa', price: 2.50 }
-    ];
-
-    const DEFAULT_PACKAGES = [
-      {
-        id: 'pkg-1',
-        name: 'Pacote Equipe Fit (20 Refeições)',
-        audience: 'Empresas & Escritórios',
-        frequency: '20 refeições / Semanal',
-        price: 420.00,
-        benefits: 'Entrega programada no escritório em Blumenau, cardápio variado e condição especial por volume.'
-      },
-      {
-        id: 'pkg-2',
-        name: 'Parceria Academia & Alunos VIP',
-        audience: 'Academias & Estúdios',
-        frequency: 'Mensal / Recorrente',
-        price: 229.90,
-        benefits: 'Condição exclusiva para alunos no Combo Semanal de 20 itens + degustação para a equipe.'
-      },
-      {
-        id: 'pkg-3',
-        name: 'Kit Lanche & Reuniões (4L)',
-        audience: 'Clínicas & Reuniões',
-        frequency: 'Sob demanda',
-        price: 165.00,
-        benefits: 'Combinação de salgados 4L e bolo caseiro com entrega pontual.'
-      }
-    ];
-
-    const DEFAULT_CRM_LEADS = [
-      {
-        id: 'crm-1',
-        name: 'Ana Paula',
-        company: 'Studio Movimento Fit',
-        phone: '47999991111',
-        stage: 'Em Negociação',
-        value: 229.90,
-        notes: 'Interesse em parceria de indicação para alunos e Combo Semanal.',
-        followup: 'Retornar terça às 10h'
-      },
-      {
-        id: 'crm-2',
-        name: 'Camila R.',
-        company: 'Ponta Aguda / Blumenau',
-        phone: '47999992222',
-        stage: 'Recorrente / VIP',
-        value: 229.90,
-        notes: 'Pede combo semanal e marmitas fit sem cebola.',
-        followup: 'Confirmar cardápio da semana'
-      }
-    ];
-
-    const CAMPAIGN_TEMPLATES = {
-      'b2b-academia': (c, emp, pkg) =>
-        `Olá${c ? ', ' + c : ''}, tudo bem? Sou da Marmitas Fit da Nanda 👋\n\nSabemos que o treino${emp ? ' na ' + emp : ' de vocês'} entrega resultado, mas muitos alunos perdem o ritmo pela falta de rotina alimentar fora da academia.\n\nProponho uma parceria sem custo e sem trabalho para a recepção: liberamos condição especial para os alunos garantirem as refeições prontas e levamos degustação para a equipe conhecer.${pkg ? '\n\nPacote em destaque: ' + pkg : ''}\n\nPodemos conversar rapidinho esta semana?`,
-      'b2b-empresa': (c, emp, pkg) =>
-        `Olá${c ? ', ' + c : ''}! Aqui é da Marmitas Fit da Nanda 🥗\n\nAtendemos equipes em Blumenau/SC com refeições práticas, marmitas fit, sanduíches naturais, saladas e opções de 4L para reuniões e confraternizações${emp ? ' na ' + emp : ''}.${pkg ? '\n\nSugestão de pacote: ' + pkg : ''}\n\nPosso te enviar o cardápio completo e os valores por aqui?`,
-      'cardapio-semana': (c, emp, pkg) =>
-        `Oi${c ? ', ' + c : ''}! Passando para compartilhar as novidades da Marmitas Fit da Nanda 🥗✨\n\nTemos marmitas 250g (R$ 15,50) e 500g (R$ 23,50), Combo Semanal de 20 itens por R$ 229,90, sanduíches naturais e saladas fresquinhas — tudo personalizável (você pode retirar ou adicionar ingredientes!).${pkg ? '\n\nDestaque: ' + pkg : ''}\n\nQuer garantir o seu pedido?`,
-      'salgados-doces-4l': (c, emp, pkg) =>
-        `Olá${c ? ', ' + c : ''}! Vai reunir a família ou a equipe${emp ? ' da ' + emp : ''}? 🥧🍰\n\nTemos formas de 4 Litros (Pão Picante, Pastelão, Cachorrão, Pão Quente, Lasanhas) e doces caseiros como Nega Maluca, Pudim e Torta de Bolacha.\n\nEncomende com antecedência pelo WhatsApp!`,
-      'oferta-relampago': (c, emp, pkg) =>
-        `Oi${c ? ', ' + c : ''}! 🔥 Condição especial da Marmitas Fit da Nanda para esta semana:\n\nCombo Semanal 20 Itens por R$ 229,90 + opções de marmitas, salgados e doces sob encomenda.${pkg ? '\n\nInclui: ' + pkg : ''}\n\nResponda esta mensagem que eu separo o seu pedido!`
-    };
-
-    const INITIAL_STATE = {
-      session: null,
-      rolePreview: null,
-      accounts: [
-        { name: 'Nanda (Administradora)', email: 'nanda@marmitasfit.com.br', password: '', role: 'admin' },
-        { name: 'Cliente Exemplo', email: 'cliente@marmitasfit.com.br', password: '', role: 'cliente' }
-      ],
-      settings: {
-        whatsapp: '5547999999999',
-        pixKey: 'marmitasfitdananda@pix.com.br',
-        minOrder: 0,
-        neighborhoods: [
-          { name: 'Ponta Aguda', fee: 8.00 },
-          { name: 'Vorstadt', fee: 10.00 },
-          { name: 'Centro', fee: 10.00 },
-          { name: 'Garcia', fee: 12.00 },
-          { name: 'Itoupava Seca', fee: 12.00 },
-          { name: 'Vila Nova', fee: 12.00 }
-        ],
-        paymentMethods: ['PIX', 'Cartão na Entrega', 'Dinheiro']
-      },
-      layout: {
-        theme: 'nanda-classic',
-        grid: 'grid-3',
-        brandName: 'Marmitas Fit da Nanda',
-        slogan: 'Blumenau/SC • Cozinha Artesanal & Fit',
-        bannerText: '🥗 Entregas em Blumenau/SC • Combo Semanal 20 Itens por R$ 229,90 • Consulte Pacotes para Empresas!',
-        showPublicWall: true
-      },
-      menu: DEFAULT_MENU,
-      extras: DEFAULT_EXTRAS,
-      packages: DEFAULT_PACKAGES,
-      crmLeads: DEFAULT_CRM_LEADS,
-      campaigns: [
-        {
-          id: 'cmp-1',
-          title: 'Divulgação Combo Semanal 20 Itens',
-          text: CAMPAIGN_TEMPLATES['cardapio-semana']('', '', 'Combo Semanal 20 Itens (R$ 229,90)')
-        }
-      ],
-      cart: [],
-      orders: [],
-      feedbacks: [
-        {
-          id: 'fb-1',
-          author: 'Camila R.',
-          email: 'cliente@marmitasfit.com.br',
-          type: 'Agradecimento / Elogio',
-          rating: 5,
-          message: 'Comida super temperada, chega no capricho e facilita muito a semana de trabalho!',
-          reply: 'Muito obrigada, Camila! É um prazer cuidar da sua rotina com tanto carinho. 💚',
-          approved: true,
-          createdAt: '2026-11-20'
-        }
-      ]
-    };
-
-    let state = null;
-    let selectedCategory = 'Todos';
-    let deliveryMode = 'entrega';
-    let customModalItem = null;
-    let custQty = 1;
-    let deferredInstallPrompt = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(DB_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...JSON.parse(JSON.stringify(INITIAL_STATE)),
-            ...parsed,
-            settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}) },
-            layout: { ...INITIAL_STATE.layout, ...(parsed.layout || {}) },
-            crmLeads: Array.isArray(parsed.crmLeads) ? parsed.crmLeads : DEFAULT_CRM_LEADS
-          };
-          return;
-        }
-      } catch (e) {
-        console.warn('Erro ao carregar estado:', e);
-      }
-      state = JSON.parse(JSON.stringify(INITIAL_STATE));
-      saveState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(DB_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Erro ao salvar estado:', e);
-      }
-    }
-
-    function formatBRL(v) {
-      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function showToast(msg, isErr = false) {
-      const box = document.getElementById('toast-banner');
-      const txt = document.getElementById('toast-text');
-      const ico = document.getElementById('toast-icon');
-      txt.textContent = msg;
-      ico.className = isErr
-        ? 'fa-solid fa-triangle-exclamation text-amber-400 text-base shrink-0'
-        : 'fa-solid fa-circle-check text-emerald-400 text-base shrink-0';
-      box.classList.remove('hidden');
-      clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3200);
-    }
-
-    function generatePngIconDataUrl(size) {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return '';
-
-        ctx.fillStyle = '#16261d';
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.fillStyle = '#db2777';
-        ctx.beginPath();
-        ctx.arc(size * 0.5, size * 0.5, size * 0.34, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(size * 0.5, size * 0.27);
-        ctx.bezierCurveTo(size * 0.34, size * 0.27, size * 0.29, size * 0.42, size * 0.33, size * 0.54);
-        ctx.bezierCurveTo(size * 0.37, size * 0.65, size * 0.5, size * 0.75, size * 0.5, size * 0.75);
-        ctx.bezierCurveTo(size * 0.5, size * 0.75, size * 0.63, size * 0.65, size * 0.67, size * 0.54);
-        ctx.bezierCurveTo(size * 0.71, size * 0.42, size * 0.66, size * 0.27, size * 0.5, size * 0.27);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#16261d';
-        ctx.lineWidth = Math.max(3, size * 0.02);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(size * 0.5, size * 0.36);
-        ctx.lineTo(size * 0.5, size * 0.64);
-        ctx.stroke();
-
-        return canvas.toDataURL('image/png');
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function initPWA() {
-      const png192 = generatePngIconDataUrl(192);
-      const png512 = generatePngIconDataUrl(512);
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#16261d"/><circle cx="96" cy="96" r="62" fill="#db2777"/><path d="M96 56c-18 0-30 12-30 28 0 22 30 52 30 52s30-30 30-52c0-16-12-28-30-28z" fill="#ffffff"/></svg>`;
-      const fallbackIcon = png192 || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon));
-      const fallback512 = png512 || fallbackIcon;
-
-      const appleLink = document.getElementById('dynamic-apple-icon');
-      if (appleLink) appleLink.href = fallbackIcon;
-
-      const manifestObj = {
-        id: './',
-        name: 'Menu Inteligente & CRM — Marmitas Fit da Nanda',
-        short_name: 'Marmitas Nanda',
-        description: 'Cardápio fit, salgados 4L, doces, encomendas e CRM — Marmitas Fit da Nanda (Blumenau/SC).',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        display_override: ['standalone', 'minimal-ui'],
-        orientation: 'portrait-primary',
-        background_color: '#faf9f6',
-        theme_color: '#16261d',
-        icons: [
-          { src: fallbackIcon, sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: fallbackIcon, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: fallback512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: fallback512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-        ]
-      };
-
-      try {
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        const manifestLink = document.getElementById('dynamic-manifest');
-        if (manifestLink) manifestLink.href = manifestUrl;
-      } catch (e) {}
-
-      if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
-        const swCode = `
-          const CACHE_NAME = 'marmitas-fit-nanda-v3';
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-              )
-            );
-            self.clients.claim();
-          });
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            const url = new URL(event.request.url);
-            if (url.origin !== self.location.origin) return;
-            event.respondWith(
-              fetch(event.request)
-                .then((res) => {
-                  if (res && res.ok) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(event.request, copy).catch(() => {}));
-                  }
-                  return res;
-                })
-                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      <section id="admin-sec-feedback" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space

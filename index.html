@@ -554,4 +554,919 @@
 
             <button
               type="submit"
-              class="w-full py-3 rounded-xl
+              class="w-full py-3 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold text-sm transition cursor-pointer"
+            >
+              Enviar Mensagem
+            </button>
+          </form>
+
+          <div class="space-y-4">
+            <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold">Suas Mensagens e Respostas da Nanda</h3>
+              <div id="client-my-feedback-list" class="space-y-2.5 max-h-60 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="bg-[#16261d] text-white rounded-2xl p-5 shadow-sm space-y-3">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Para Empresas &amp; Equipes</span>
+              <h3 class="text-base font-extrabold">Pacotes Corporativos Disponíveis</h3>
+              <div id="client-packages-showcase" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="client-public-wall-section" class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold">Mural de Clientes &amp; Agradecimentos</h3>
+          <div id="client-public-wall-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN & CRM PORTAL -->
+    <div id="admin-portal" class="hidden space-y-6">
+      <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-3 shadow-sm overflow-x-auto custom-scroll">
+        <div id="admin-tabs-bar" class="flex gap-1.5 min-w-max">
+          <button type="button" data-admintab="crm" onclick="switchAdminTab('crm')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-address-book mr-1"></i>CRM Clientes &amp; Leads
+          </button>
+          <button type="button" data-admintab="orders" onclick="switchAdminTab('orders')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-clipboard-list mr-1"></i>Pedidos
+          </button>
+          <button type="button" data-admintab="menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-utensils mr-1"></i>Cardápio &amp; Ingredientes
+          </button>
+          <button type="button" data-admintab="packages" onclick="switchAdminTab('packages')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-building mr-1"></i>Pacotes Empresas
+          </button>
+          <button type="button" data-admintab="campaigns" onclick="switchAdminTab('campaigns')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-brands fa-whatsapp mr-1"></i>Propostas &amp; Propagandas
+          </button>
+          <button type="button" data-admintab="layout" onclick="switchAdminTab('layout')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-palette mr-1"></i>Mudar Layout
+          </button>
+          <button type="button" data-admintab="settings" onclick="switchAdminTab('settings')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-gear mr-1"></i>Entrega, Pagamento &amp; Acessos
+          </button>
+          <button type="button" data-admintab="feedback" onclick="switchAdminTab('feedback')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-comments mr-1"></i>Mural &amp; Feedbacks
+          </button>
+          <button type="button" data-admintab="backup" onclick="switchAdminTab('backup')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-database mr-1"></i>Backup &amp; Dados
+          </button>
+        </div>
+      </div>
+
+      <!-- ADMIN 0: CRM CLIENTS & LEADS -->
+      <section id="admin-sec-crm" class="admin-sec space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Contatos no CRM</span>
+            <p id="crm-kpi-total" class="text-2xl font-extrabold text-[var(--brand-dark)] mt-1">0</p>
+          </div>
+          <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Em Negociação / Proposta</span>
+            <p id="crm-kpi-pipeline" class="text-2xl font-extrabold text-[var(--brand-accent)] mt-1">0</p>
+          </div>
+          <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Clientes Ativos</span>
+            <p id="crm-kpi-active" class="text-2xl font-extrabold text-[var(--brand-primary)] mt-1">0</p>
+          </div>
+          <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-4 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Potencial Estimado</span>
+            <p id="crm-kpi-value" class="text-2xl font-extrabold text-[var(--brand-dark)] mt-1">R$ 0,00</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold">Cadastrar / Editar Cliente ou Lead no CRM</h2>
+          <form onsubmit="saveCrmLead(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input type="hidden" id="crm-id" />
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome / Contato *</label>
+              <input type="text" id="crm-name" required placeholder="Ex.: Ana Paula / Carlos" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Empresa / Academia / Bairro</label>
+              <input type="text" id="crm-company" placeholder="Ex.: Studio Fit / Centro" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp *</label>
+              <input type="text" id="crm-phone" required placeholder="47999999999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Etapa do Funil</label>
+              <select id="crm-stage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                <option value="Novo Lead">Novo Lead</option>
+                <option value="Proposta Enviada">Proposta Enviada</option>
+                <option value="Em Negociação">Em Negociação</option>
+                <option value="Cliente Ativo">Cliente Ativo</option>
+                <option value="Recorrente / VIP">Recorrente / VIP</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor Estimado (R$)</label>
+              <input type="number" step="0.10" min="0" id="crm-value" placeholder="229.90" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Interesses &amp; Observações</label>
+              <input type="text" id="crm-notes" placeholder="Ex.: Prefere marmitas 250g sem cebola, interesse em pacote semanal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Próximo Retorno</label>
+              <input type="text" id="crm-followup" placeholder="Ex.: Segunda às 9h" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold text-xs cursor-pointer">
+                Salvar no CRM
+              </button>
+              <button type="button" onclick="resetCrmForm()" class="py-2.5 px-3 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">
+                Limpar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-extrabold">Carteira de Clientes &amp; Leads (<span id="crm-list-count">0</span>)</h3>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="crm-search" oninput="renderCrmLeads()" placeholder="Buscar por nome, empresa ou WhatsApp..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <select id="crm-stage-filter" onchange="renderCrmLeads()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="ALL">Todas as etapas</option>
+                <option value="Novo Lead">Novo Lead</option>
+                <option value="Proposta Enviada">Proposta Enviada</option>
+                <option value="Em Negociação">Em Negociação</option>
+                <option value="Cliente Ativo">Cliente Ativo</option>
+                <option value="Recorrente / VIP">Recorrente / VIP</option>
+              </select>
+            </div>
+          </div>
+          <div id="crm-leads-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN 1: ORDERS -->
+      <section id="admin-sec-orders" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-extrabold">Gestão de Pedidos</h2>
+          <select id="admin-order-filter" onchange="renderAdminOrders()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="ALL">Todos os status</option>
+            <option value="Novo">Novo</option>
+            <option value="Em Preparo">Em Preparo</option>
+            <option value="Saiu para Entrega">Saiu para Entrega</option>
+            <option value="Concluído">Concluído</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ADMIN 2: MENU & INGREDIENTS -->
+      <section id="admin-sec-menu" class="admin-sec hidden space-y-6">
+        <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold">Acrescentar / Editar Item no Cardápio</h2>
+          <form onsubmit="saveMenuItemFromAdmin(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input type="hidden" id="adm-item-id" />
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Prato / Item *</label>
+              <input type="text" id="adm-item-name" required placeholder="Ex.: Marmita Frango com Batata Doce" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+              <select id="adm-item-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Marmitas & Caldos">Marmitas &amp; Caldos</option>
+                <option value="Salgados 4 Litros">Salgados 4 Litros</option>
+                <option value="Doces">Doces</option>
+                <option value="Saladas & Sanduíches">Saladas &amp; Sanduíches</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço (R$ — vazio p/ sob consulta)</label>
+              <input type="number" step="0.10" min="0" id="adm-item-price" placeholder="15.50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">URL da Foto (opcional)</label>
+              <input type="text" id="adm-item-img" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição</label>
+              <input type="text" id="adm-item-desc" placeholder="Detalhes da porção ou sabor" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ingredientes Removíveis (separados por vírgula)</label>
+              <input type="text" id="adm-item-removable" placeholder="cebola, azeitona, tomate, pimentão" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+                Salvar Item no Cardápio
+              </button>
+              <button type="button" onclick="resetAdminMenuForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold cursor-pointer">
+                Limpar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold">Itens Cadastrados (<span id="adm-menu-count">0</span>)</h3>
+            <div id="admin-menu-list" class="space-y-2.5 max-h-[480px] overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4 h-fit">
+            <h3 class="text-base font-extrabold">Ingredientes Extras (Adicionais)</h3>
+            <form onsubmit="addExtraIngredient(event)" class="space-y-2.5">
+              <input type="text" id="adm-extra-name" required placeholder="Nome do adicional (ex.: Frango extra)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input type="number" step="0.10" min="0" id="adm-extra-price" required placeholder="Valor R$ (ex.: 4.50)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="w-full py-2 rounded-xl bg-[var(--brand-accent)] text-white font-extrabold text-xs cursor-pointer">
+                + Adicionar Extra
+              </button>
+            </form>
+            <div id="admin-extras-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN 3: CORPORATE PACKAGES -->
+      <section id="admin-sec-packages" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-5">
+        <h2 class="text-lg font-extrabold">Gerenciamento de Pacotes para Empresas</h2>
+        <form onsubmit="saveCorporatePackage(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#faf9f6] p-4 rounded-2xl border border-[var(--brand-border)]">
+          <input type="hidden" id="pkg-id" />
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Pacote *</label>
+            <input type="text" id="pkg-name" required placeholder="Ex.: Pacote Equipe Fit 20 Refeições" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Público-Alvo</label>
+            <input type="text" id="pkg-audience" placeholder="Empresas, Academias, Clínicas" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Refeições / Periodicidade</label>
+            <input type="text" id="pkg-frequency" placeholder="20 refeições / Semanal ou Mensal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor (R$) *</label>
+            <input type="number" step="0.10" min="0" id="pkg-price" required placeholder="420.00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Benefícios Inclusos</label>
+            <input type="text" id="pkg-benefits" placeholder="Entrega programada, desconto especial, cardápio variado" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-[var(--brand-primary)] text-white font-extrabold text-xs cursor-pointer">
+              Salvar Pacote
+            </button>
+            <button type="button" onclick="resetPackageForm()" class="py-2.5 px-3 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">
+              Limpar
+            </button>
+          </div>
+        </form>
+        <div id="admin-packages-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ADMIN 4: PROPOSALS & CAMPAIGNS WITH WHATSAPP -->
+      <section id="admin-sec-campaigns" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-5">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand-accent)]">Comunicação &amp; Vendas Diretas</span>
+          <h2 class="text-lg font-extrabold">Criar Propostas &amp; Propagandas com Acesso ao WhatsApp</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo de Mensagem</label>
+                <select id="camp-template-select" onchange="applyCampaignTemplate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                  <option value="b2b-academia">Proposta B2B Academias / Estúdios</option>
+                  <option value="b2b-empresa">Proposta Empresas / Clínicas</option>
+                  <option value="cardapio-semana">Propaganda: Cardápio da Semana</option>
+                  <option value="salgados-doces-4l">Propaganda: Salgados &amp; Doces 4L</option>
+                  <option value="oferta-relampago">Propaganda: Oferta Relâmpago</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pacote Empresarial Vinculado</label>
+                <select id="camp-package-select" onchange="applyCampaignTemplate()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="">Nenhum / Livre</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Contato</label>
+                <input type="text" id="camp-contact" placeholder="Ex.: Carlos / Ana" oninput="refreshCampaignPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Empresa / Grupo</label>
+                <input type="text" id="camp-company" placeholder="Ex.: Academia / Equipe" oninput="refreshCampaignPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp Destino *</label>
+                <input type="text" id="camp-phone" placeholder="47999999999" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Texto da Proposta ou Propaganda</label>
+              <textarea id="camp-message" rows="8" class="w-full p-3.5 rounded-xl border border-slate-300 text-sm leading-relaxed"></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="dispatchCampaignWhatsApp()"
+                class="flex-1 py-3 px-4 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Disparar no WhatsApp</span>
+              </button>
+              <button
+                type="button"
+                onclick="saveCustomCampaign()"
+                class="py-3 px-4 rounded-xl bg-pink-50 hover:bg-pink-100 text-[var(--brand-accent)] border border-pink-200 font-bold text-sm cursor-pointer"
+              >
+                Salvar Propaganda
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#faf9f6] border border-[var(--brand-border)] rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-extrabold">Propagandas &amp; Propostas Salvas</h3>
+            <div id="saved-campaigns-list" class="space-y-2.5 max-h-[380px] overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN 5: LAYOUT & APPEARANCE -->
+      <section id="admin-sec-layout" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-5">
+        <h2 class="text-lg font-extrabold">Mudar Layout &amp; Aparência</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tema de Cores</label>
+            <select id="layout-theme" onchange="applyLayoutChanges()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="nanda-classic">Verde Floresta &amp; Rosa Pink (Padrão)</option>
+              <option value="terracotta-olive">Terracota &amp; Oliva Artesanal</option>
+              <option value="berry-mint">Amora &amp; Hortelã Fit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Grade do Cardápio</label>
+            <select id="layout-grid" onchange="applyLayoutChanges()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="grid-3">3 Colunas (Padrão Desktop)</option>
+              <option value="grid-2">2 Colunas (Cartões Amplos)</option>
+              <option value="list">Lista Compacta</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="layout-show-wall" onchange="applyLayoutChanges()" class="rounded" />
+              <span>Exibir Mural Público de Clientes</span>
+            </label>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Marca</label>
+            <input type="text" id="layout-brand-name" oninput="applyLayoutChanges()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Slogan do Topo</label>
+            <input type="text" id="layout-slogan" oninput="applyLayoutChanges()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Banner Promocional</label>
+            <input type="text" id="layout-banner" oninput="applyLayoutChanges()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN 6: DELIVERY, PAYMENT & ACCESS EMAILS -->
+      <section id="admin-sec-settings" class="admin-sec hidden space-y-6">
+        <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold">Configurações de WhatsApp, Entrega &amp; Pagamento</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp da Nanda (DDI+DDD+Número)</label>
+              <input type="text" id="cfg-whatsapp" onchange="saveStoreSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Chave PIX</label>
+              <input type="text" id="cfg-pix" onchange="saveStoreSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Pedido Mínimo (R$)</label>
+              <input type="number" step="1" min="0" id="cfg-min-order" onchange="saveStoreSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <h3 class="text-sm font-extrabold mb-2">Taxas de Entrega por Bairro (Blumenau/SC)</h3>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <input type="text" id="new-bairro-name" placeholder="Nome do bairro" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <input type="number" step="0.50" min="0" id="new-bairro-fee" placeholder="Taxa R$" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <button type="button" onclick="addDeliveryNeighborhood()" class="px-3.5 py-1.5 rounded-xl bg-[var(--brand-primary)] text-white font-bold text-xs cursor-pointer">
+                + Bairro
+              </button>
+            </div>
+            <div id="admin-bairros-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold">E-mails Autorizados &amp; Controle de Senhas</h2>
+          <form onsubmit="authorizeEmailAccess(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input type="text" id="acc-name" placeholder="Nome" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input type="email" id="acc-email" required placeholder="email@dominio.com" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <select id="acc-role" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+              <option value="cliente">Cliente</option>
+              <option value="admin">Administrador</option>
+            </select>
+            <button type="submit" class="py-2 px-4 rounded-xl bg-[var(--brand-accent)] text-white font-extrabold text-xs cursor-pointer">
+              Autorizar E-mail
+            </button>
+          </form>
+          <div id="admin-accounts-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ADMIN 7: FEEDBACK MODERATION -->
+      <section id="admin-sec-feedback" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold">Mural &amp; Sugestões dos Clientes</h2>
+        <div id="admin-feedback-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ADMIN 8: BACKUP & RESET -->
+      <section id="admin-sec-backup" class="admin-sec hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold">Backup &amp; Restauração de Dados</h2>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="exportFullBackupJSON()" class="px-4 py-2.5 rounded-xl bg-[var(--brand-primary)] text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+            <i class="fa-solid fa-download mr-1.5"></i>Exportar Backup Completo (JSON)
+          </button>
+          <label class="px-4 py-2.5 rounded-xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+            <i class="fa-solid fa-upload mr-1.5"></i>Importar Backup (JSON)
+            <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetAllSystemData()" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs sm:text-sm cursor-pointer">
+            <i class="fa-solid fa-rotate-left mr-1.5"></i>Restaurar Padrão Inicial
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MOBILE & TABLET BOTTOM NAVIGATION BAR -->
+  <nav
+    id="mobile-bottom-nav"
+    class="hidden lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[var(--brand-border)] shadow-lg safe-bottom-nav"
+    aria-label="Navegação rápida"
+  >
+    <div id="mobile-nav-items" class="max-w-lg mx-auto grid grid-cols-4 text-center"></div>
+  </nav>
+
+  <!-- ITEM CUSTOMIZATION MODAL -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white border border-[var(--brand-border)] rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-[var(--brand-dark)] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[var(--brand-accent)]">
+        <div>
+          <span id="cust-cat" class="text-[10px] font-bold uppercase tracking-wider text-emerald-300"></span>
+          <h3 id="cust-title" class="text-base sm:text-lg font-extrabold"></h3>
+        </div>
+        <button type="button" onclick="closeCustomizeModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 flex-1">
+        <p id="cust-desc" class="text-xs sm:text-sm text-slate-600"></p>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-rose-700 mb-2">
+            <i class="fa-solid fa-minus-circle mr-1"></i>Retirar Ingredientes
+          </label>
+          <div id="cust-remove-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase text-[var(--brand-primary)] mb-2">
+            <i class="fa-solid fa-plus-circle mr-1"></i>Adicionar Ingredientes Extras
+          </label>
+          <div id="cust-add-list" class="space-y-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observações Livres</label>
+          <input type="text" id="cust-notes" placeholder="Ex.: Caprichar no tempero, enviar separado..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)]">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeCustQty(-1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold cursor-pointer">-</button>
+            <span id="cust-qty" class="w-7 text-center font-extrabold text-sm">1</span>
+            <button type="button" onclick="changeCustQty(1)" class="w-8 h-8 rounded-lg bg-slate-200 font-extrabold cursor-pointer">+</button>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-500 block">Total do item</span>
+            <span id="cust-total-price" class="text-base font-extrabold text-[var(--brand-primary)]">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="closeCustomizeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmAddCustomizedToCart()" class="px-5 py-2 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs sm:text-sm font-extrabold cursor-pointer">
+          Adicionar ao Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL / DOWNLOAD MODAL -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white border border-[var(--brand-border)] rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-[var(--brand-dark)] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[var(--brand-accent)]">
+        <h3 class="text-base sm:text-lg font-extrabold">Baixar / Instalar / Compartilhar</h3>
+        <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-lg bg-white/10 text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-700">
+        <button
+          type="button"
+          id="modal-native-install-btn"
+          onclick="promptBeforeInstall()"
+          class="hidden w-full py-3 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold cursor-pointer"
+        >
+          <i class="fa-solid fa-download mr-1.5"></i>Instalar Aplicativo Agora
+        </button>
+        <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-xs text-amber-950">
+          Se o menu nativo disser <em>"Não é possível instalar o app"</em>, abra a ligação diretamente no <strong>Google Chrome</strong> (pelo menu <strong>⋮ → Abrir no Chrome</strong>) para instalar como aplicativo.
+        </div>
+        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
+          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-brands fa-android text-[#15803d] mr-1"></i>Android (Google Chrome)</p>
+          <p>Abra no Chrome → toque nos <strong>três pontos (⋮)</strong> → toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar ao ecrã inicial</strong>.</p>
+        </div>
+        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
+          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-brands fa-apple text-slate-800 mr-1"></i>iPhone / iPad (Safari)</p>
+          <p>Abra no Safari → toque em <strong>Partilhar</strong> → toque em <strong>Adicionar ao Ecrã Principal</strong>.</p>
+        </div>
+        <div class="bg-[#faf9f6] p-3.5 rounded-2xl border border-[var(--brand-border)] space-y-1">
+          <p class="font-extrabold text-[var(--brand-dark)]"><i class="fa-solid fa-desktop text-slate-800 mr-1"></i>Computador (Chrome / Edge)</p>
+          <p>Clique no ícone de <strong>instalar</strong> na barra de endereço ou abra o menu do navegador para instalar na área de trabalho.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="shareApp()"
+            class="py-2.5 px-3 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Compartilhar link</span>
+          </button>
+          <button
+            type="button"
+            onclick="downloadAppHtmlFile()"
+            class="py-2.5 px-3 rounded-xl border border-[var(--brand-border)] bg-white hover:bg-slate-50 text-[var(--brand-dark)] font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <i class="fa-solid fa-file-arrow-down text-[var(--brand-accent)]"></i>
+            <span>Baixar ficheiro (.html)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'marmitas_fit_nanda_pwa_v3';
+
+    const DEFAULT_MENU = [
+      { id: 'm-250', name: 'Marmita Fit 250g', category: 'Marmitas & Caldos', price: 15.50, desc: 'Porção individual equilibrada (250g).', removable: ['cebola', 'alho', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
+      { id: 'm-500', name: 'Marmita Fit 500g', category: 'Marmitas & Caldos', price: 23.50, desc: 'Porção reforçada para almoço ou pós-treino (500g).', removable: ['cebola', 'alho', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
+      { id: 'm-400', name: 'Marmita Cardapiada 400g', category: 'Marmitas & Caldos', price: null, desc: 'Opções especiais conforme o cardápio da semana (400g). Sob consulta.', removable: ['cebola', 'tomate', 'pimentão', 'cheiro-verde'], img: '' },
+      { id: 'c-canja', name: 'Canjas e Sopas 500ml', category: 'Marmitas & Caldos', price: null, desc: 'Canjas e sopas artesanais em pote de 500ml. Sob consulta.', removable: ['cebola', 'cheiro-verde', 'macarrão', 'legumes'], img: '' },
+      { id: 'c-caldo', name: 'Caldos 500ml', category: 'Marmitas & Caldos', price: null, desc: 'Caldos quentes e encorpados em pote de 500ml. Sob consulta.', removable: ['cebola', 'bacon', 'cheiro-verde'], img: '' },
+      { id: 'combo-20', name: 'Combo Semanal 20 Itens', category: 'Marmitas & Caldos', price: 229.90, desc: '5 marmitinhas 250g + 5 sanduíches naturais + 5 saladas de frutas + 5 saladas in natura.', removable: ['cebola', 'tomate', 'azeitona', 'pimentão'], img: '' },
+
+      { id: 's-pao-pic-trad', name: 'Pão Picante Tradicional (4L)', category: 'Salgados 4 Litros', price: 78.00, desc: 'Forma de 4 litros — Pão Picante Tradicional.', removable: ['azeitona', 'tomate', 'pimentão', 'cebola'], img: '' },
+      { id: 's-pao-pic-frango', name: 'Pão Picante de Frango (4L)', category: 'Salgados 4 Litros', price: 78.00, desc: 'Forma de 4 litros — Pão Picante de Frango.', removable: ['azeitona', 'tomate', 'pimentão', 'milho'], img: '' },
+      { id: 's-past-frango', name: 'Pastelão de Frango (4L)', category: 'Salgados 4 Litros', price: 67.00, desc: 'Forma de 4 litros — Pastelão de Frango.', removable: ['azeitona', 'milho', 'cebola', 'cheiro-verde'], img: '' },
+      { id: 's-past-carne', name: 'Pastelão de Carne (4L)', category: 'Salgados 4 Litros', price: 70.00, desc: 'Forma de 4 litros — Pastelão de Carne.', removable: ['azeitona', 'tomate', 'cebola', 'cheiro-verde'], img: '' },
+      { id: 's-cachorrao', name: 'Cachorrão (4L)', category: 'Salgados 4 Litros', price: 67.00, desc: 'Forma de 4 litros — Cachorrão.', removable: ['milho', 'ervilha', 'tomate', 'batata palha'], img: '' },
+      { id: 's-pao-quente', name: 'Pão Quente (4L)', category: 'Salgados 4 Litros', price: 80.00, desc: 'Forma de 4 litros — Pão Quente.', removable: ['azeitona', 'tomate', 'orégano'], img: '' },
+      { id: 's-pao-quente-frango', name: 'Pão Quente de Frango (4L)', category: 'Salgados 4 Litros', price: 70.00, desc: 'Forma de 4 litros — Pão Quente de Frango.', removable: ['azeitona', 'milho', 'cebola'], img: '' },
+      { id: 's-pao-broc-bacon', name: 'Pão Quente de Brócolis e Bacon (4L)', category: 'Salgados 4 Litros', price: 85.00, desc: 'Forma de 4 litros — Pão Quente de Brócolis e Bacon.', removable: ['bacon', 'brócolis', 'alho'], img: '' },
+      { id: 's-pao-broc-palmito', name: 'Pão Quente de Brócolis e Palmito (4L)', category: 'Salgados 4 Litros', price: 85.00, desc: 'Forma de 4 litros — Pão Quente de Brócolis e Palmito.', removable: ['palmito', 'brócolis', 'alho'], img: '' },
+      { id: 's-las-frango', name: 'Lasanha de Frango (4L)', category: 'Salgados 4 Litros', price: 90.00, desc: 'Forma de 4 litros — Lasanha de Frango.', removable: ['presunto', 'orégano', 'molho'], img: '' },
+      { id: 's-las-carne', name: 'Lasanha de Carne (4L)', category: 'Salgados 4 Litros', price: 92.00, desc: 'Forma de 4 litros — Lasanha de Carne.', removable: ['presunto', 'orégano', 'molho'], img: '' },
+      { id: 's-past-vegano', name: 'Pastelão Vegano (4L)', category: 'Salgados 4 Litros', price: 50.00, desc: 'Forma de 4 litros — Pastelão Vegano.', removable: ['azeitona', 'milho', 'cebola', 'pimentão'], img: '' },
+
+      { id: 'd-bolo-ingles', name: 'Bolo Inglês', category: 'Doces', price: 25.00, desc: 'Bolo caseiro fofinho estilo inglês.', removable: ['frutas cristalizadas'], img: '' },
+      { id: 'd-bolo-mesclado', name: 'Bolo Mesclado', category: 'Doces', price: 25.00, desc: 'Massa mesclada de baunilha e chocolate.', removable: [], img: '' },
+      { id: 'd-bolo-laranja', name: 'Bolo de Laranja', category: 'Doces', price: 25.00, desc: 'Bolo caseiro aromático de laranja.', removable: [], img: '' },
+      { id: 'd-nega-media', name: 'Nega Maluca Média', category: 'Doces', price: 65.00, desc: 'Bolo de chocolate cobertura tradicional (tamanho médio).', removable: ['granulado'], img: '' },
+      { id: 'd-nega-recheada', name: 'Nega Maluca Recheada', category: 'Doces', price: 100.00, desc: 'Versão especial recheada e coberta.', removable: ['granulado'], img: '' },
+      { id: 'd-sagu', name: 'Sagu 500ml', category: 'Doces', price: 12.00, desc: 'Sagu caseiro em pote de 500ml.', removable: ['cravo', 'canela'], img: '' },
+      { id: 'd-pudim', name: 'Pudim de Leite Padrão', category: 'Doces', price: 55.00, desc: 'Pudim de leite condensado tamanho padrão.', removable: ['calda'], img: '' },
+      { id: 'd-torta-4l', name: 'Torta de Bolacha (4L)', category: 'Doces', price: 100.00, desc: 'Torta de bolacha tamanho família (4 litros).', removable: [], img: '' },
+      { id: 'd-torta-250', name: 'Torta de Bolacha (250g)', category: 'Doces', price: 12.00, desc: 'Porção individual de torta de bolacha (250g).', removable: [], img: '' },
+
+      { id: 'ss-frutas', name: 'Salada de Frutas', category: 'Saladas & Sanduíches', price: 18.00, desc: 'Mix de frutas frescas picadas.', removable: ['banana', 'mamão', 'abacaxi', 'uva'], img: '' },
+      { id: 'ss-in-natura', name: 'Salada In Natura', category: 'Saladas & Sanduíches', price: 10.00, desc: 'Folhas e vegetais frescos selecionados.', removable: ['tomate', 'cebola', 'pepino'], img: '' },
+      { id: 'ss-cenoura-peru', name: 'Sanduíche Natural Cenoura com Peito de Peru', category: 'Saladas & Sanduíches', price: 13.90, desc: 'Acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'cenoura', 'maionese'], img: '' },
+      { id: 'ss-frango-cremoso', name: 'Frango Cremoso', category: 'Saladas & Sanduíches', price: 14.50, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'milho'], img: '' },
+      { id: 'ss-trad-pres-queijo', name: 'Tradicional Presunto e Queijo', category: 'Saladas & Sanduíches', price: 10.00, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'presunto', 'queijo'], img: '' },
+      { id: 'ss-atum', name: 'Atum', category: 'Saladas & Sanduíches', price: 16.80, desc: 'Sanduíche natural; acompanha alface e tomate em rodelas.', removable: ['alface', 'tomate', 'azeitona'], img: '' },
+      { id: 'ss-pao-frances-ovo', name: 'Pão Francês, Ovo e Queijo', category: 'Saladas & Sanduíches', price: 12.50, desc: 'Pão francês quentinho com ovo e queijo.', removable: ['ovo', 'queijo'], img: '' }
+    ];
+
+    const DEFAULT_EXTRAS = [
+      { id: 'ex-1', name: 'Frango desfiado extra', price: 4.50 },
+      { id: 'ex-2', name: 'Queijo mussarela extra', price: 3.50 },
+      { id: 'ex-3', name: 'Ovo cozido (unidade)', price: 2.00 },
+      { id: 'ex-4', name: 'Mix chia / linhaça', price: 2.00 },
+      { id: 'ex-5', name: 'Bacon crocante extra', price: 4.00 },
+      { id: 'ex-6', name: 'Molho especial da casa', price: 2.50 }
+    ];
+
+    const DEFAULT_PACKAGES = [
+      {
+        id: 'pkg-1',
+        name: 'Pacote Equipe Fit (20 Refeições)',
+        audience: 'Empresas & Escritórios',
+        frequency: '20 refeições / Semanal',
+        price: 420.00,
+        benefits: 'Entrega programada no escritório em Blumenau, cardápio variado e condição especial por volume.'
+      },
+      {
+        id: 'pkg-2',
+        name: 'Parceria Academia & Alunos VIP',
+        audience: 'Academias & Estúdios',
+        frequency: 'Mensal / Recorrente',
+        price: 229.90,
+        benefits: 'Condição exclusiva para alunos no Combo Semanal de 20 itens + degustação para a equipe.'
+      },
+      {
+        id: 'pkg-3',
+        name: 'Kit Lanche & Reuniões (4L)',
+        audience: 'Clínicas & Reuniões',
+        frequency: 'Sob demanda',
+        price: 165.00,
+        benefits: 'Combinação de salgados 4L e bolo caseiro com entrega pontual.'
+      }
+    ];
+
+    const DEFAULT_CRM_LEADS = [
+      {
+        id: 'crm-1',
+        name: 'Ana Paula',
+        company: 'Studio Movimento Fit',
+        phone: '47999991111',
+        stage: 'Em Negociação',
+        value: 229.90,
+        notes: 'Interesse em parceria de indicação para alunos e Combo Semanal.',
+        followup: 'Retornar terça às 10h'
+      },
+      {
+        id: 'crm-2',
+        name: 'Camila R.',
+        company: 'Ponta Aguda / Blumenau',
+        phone: '47999992222',
+        stage: 'Recorrente / VIP',
+        value: 229.90,
+        notes: 'Pede combo semanal e marmitas fit sem cebola.',
+        followup: 'Confirmar cardápio da semana'
+      }
+    ];
+
+    const CAMPAIGN_TEMPLATES = {
+      'b2b-academia': (c, emp, pkg) =>
+        `Olá${c ? ', ' + c : ''}, tudo bem? Sou da Marmitas Fit da Nanda 👋\n\nSabemos que o treino${emp ? ' na ' + emp : ' de vocês'} entrega resultado, mas muitos alunos perdem o ritmo pela falta de rotina alimentar fora da academia.\n\nProponho uma parceria sem custo e sem trabalho para a recepção: liberamos condição especial para os alunos garantirem as refeições prontas e levamos degustação para a equipe conhecer.${pkg ? '\n\nPacote em destaque: ' + pkg : ''}\n\nPodemos conversar rapidinho esta semana?`,
+      'b2b-empresa': (c, emp, pkg) =>
+        `Olá${c ? ', ' + c : ''}! Aqui é da Marmitas Fit da Nanda 🥗\n\nAtendemos equipes em Blumenau/SC com refeições práticas, marmitas fit, sanduíches naturais, saladas e opções de 4L para reuniões e confraternizações${emp ? ' na ' + emp : ''}.${pkg ? '\n\nSugestão de pacote: ' + pkg : ''}\n\nPosso te enviar o cardápio completo e os valores por aqui?`,
+      'cardapio-semana': (c, emp, pkg) =>
+        `Oi${c ? ', ' + c : ''}! Passando para compartilhar as novidades da Marmitas Fit da Nanda 🥗✨\n\nTemos marmitas 250g (R$ 15,50) e 500g (R$ 23,50), Combo Semanal de 20 itens por R$ 229,90, sanduíches naturais e saladas fresquinhas — tudo personalizável (você pode retirar ou adicionar ingredientes!).${pkg ? '\n\nDestaque: ' + pkg : ''}\n\nQuer garantir o seu pedido?`,
+      'salgados-doces-4l': (c, emp, pkg) =>
+        `Olá${c ? ', ' + c : ''}! Vai reunir a família ou a equipe${emp ? ' da ' + emp : ''}? 🥧🍰\n\nTemos formas de 4 Litros (Pão Picante, Pastelão, Cachorrão, Pão Quente, Lasanhas) e doces caseiros como Nega Maluca, Pudim e Torta de Bolacha.\n\nEncomende com antecedência pelo WhatsApp!`,
+      'oferta-relampago': (c, emp, pkg) =>
+        `Oi${c ? ', ' + c : ''}! 🔥 Condição especial da Marmitas Fit da Nanda para esta semana:\n\nCombo Semanal 20 Itens por R$ 229,90 + opções de marmitas, salgados e doces sob encomenda.${pkg ? '\n\nInclui: ' + pkg : ''}\n\nResponda esta mensagem que eu separo o seu pedido!`
+    };
+
+    const INITIAL_STATE = {
+      session: null,
+      rolePreview: null,
+      accounts: [
+        { name: 'Nanda (Administradora)', email: 'nanda@marmitasfit.com.br', password: '', role: 'admin' },
+        { name: 'Cliente Exemplo', email: 'cliente@marmitasfit.com.br', password: '', role: 'cliente' }
+      ],
+      settings: {
+        whatsapp: '5547999999999',
+        pixKey: 'marmitasfitdananda@pix.com.br',
+        minOrder: 0,
+        neighborhoods: [
+          { name: 'Ponta Aguda', fee: 8.00 },
+          { name: 'Vorstadt', fee: 10.00 },
+          { name: 'Centro', fee: 10.00 },
+          { name: 'Garcia', fee: 12.00 },
+          { name: 'Itoupava Seca', fee: 12.00 },
+          { name: 'Vila Nova', fee: 12.00 }
+        ],
+        paymentMethods: ['PIX', 'Cartão na Entrega', 'Dinheiro']
+      },
+      layout: {
+        theme: 'nanda-classic',
+        grid: 'grid-3',
+        brandName: 'Marmitas Fit da Nanda',
+        slogan: 'Blumenau/SC • Cozinha Artesanal & Fit',
+        bannerText: '🥗 Entregas em Blumenau/SC • Combo Semanal 20 Itens por R$ 229,90 • Consulte Pacotes para Empresas!',
+        showPublicWall: true
+      },
+      menu: DEFAULT_MENU,
+      extras: DEFAULT_EXTRAS,
+      packages: DEFAULT_PACKAGES,
+      crmLeads: DEFAULT_CRM_LEADS,
+      campaigns: [
+        {
+          id: 'cmp-1',
+          title: 'Divulgação Combo Semanal 20 Itens',
+          text: CAMPAIGN_TEMPLATES['cardapio-semana']('', '', 'Combo Semanal 20 Itens (R$ 229,90)')
+        }
+      ],
+      cart: [],
+      orders: [],
+      feedbacks: [
+        {
+          id: 'fb-1',
+          author: 'Camila R.',
+          email: 'cliente@marmitasfit.com.br',
+          type: 'Agradecimento / Elogio',
+          rating: 5,
+          message: 'Comida super temperada, chega no capricho e facilita muito a semana de trabalho!',
+          reply: 'Muito obrigada, Camila! É um prazer cuidar da sua rotina com tanto carinho. 💚',
+          approved: true,
+          createdAt: '2026-11-20'
+        }
+      ]
+    };
+
+    let state = null;
+    let selectedCategory = 'Todos';
+    let deliveryMode = 'entrega';
+    let customModalItem = null;
+    let custQty = 1;
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...JSON.parse(JSON.stringify(INITIAL_STATE)),
+            ...parsed,
+            settings: { ...INITIAL_STATE.settings, ...(parsed.settings || {}) },
+            layout: { ...INITIAL_STATE.layout, ...(parsed.layout || {}) },
+            crmLeads: Array.isArray(parsed.crmLeads) ? parsed.crmLeads : DEFAULT_CRM_LEADS
+          };
+          return;
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar estado:', e);
+      }
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Erro ao salvar estado:', e);
+      }
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg, isErr = false) {
+      const box = document.getElementById('toast-banner');
+      const txt = document.getElementById('toast-text');
+      const ico = document.getElementById('toast-icon');
+      txt.textContent = msg;
+      ico.className = isErr
+        ? 'fa-solid fa-triangle-exclamation text-amber-400 text-base shrink-0'
+        : 'fa-solid fa-circle-check text-emerald-400 text-base shrink-0';
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function generatePngIconDataUrl(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        ctx.fillStyle = '#16261d';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#db2777';
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.5, size * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.27);
+        ctx.bezierCurveTo(size * 0.34, size * 0.27, size * 0.29, size * 0.42, size * 0.33, size * 0.54);
+        ctx.bezierCurveTo(size * 0.37, size * 0.65, size * 0.5, size * 0.75, size * 0.5, size * 0.75);
+        ctx.bezierCurveTo(size * 0.5, size * 0.75, size * 0.63, size * 0.65, size * 0.67, size * 0.54);
+        ctx.bezierCurveTo(size * 0.71, size * 0.42, size * 0.66, size * 0.27, size * 0.5, size * 0.27);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#16261d';
+        ctx.lineWidth = Math.max(3, size * 0.02);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.5, size * 0.36);
+        ctx.lineTo(size * 0.5, size * 0.64);
+        ctx.stroke();
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function initPWA() {
+      const png192 = generatePngIconDataUrl(192);
+      const png512 = generatePngIconDataUrl(512);
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#16261d"/><circle cx="96" cy="96" r="62" fill="#db2777"/><path d="M96 56c-18 0-30 12-30 28 0 22 30 52 30 52s30-30 30-52c0-16-12-28-30-28z" fill="#ffffff"/></svg>`;
+      const fallbackIcon = png192 || ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon));
+      const fallback512 = png512 || fallbackIcon;
+
+      const appleLink = document.getElementById('dynamic-apple-icon');
+      if (appleLink) appleLink.href = fallbackIcon;
+
+      const manifestObj = {
+        id: './',
+        name: 'Menu Inteligente & CRM — Marmitas Fit da Nanda',
+        short_name: 'Marmitas Nanda',
+        description: 'Cardápio fit, salgados 4L, doces, encomendas e CRM — Marmitas Fit da Nanda (Blumenau/SC).',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'portrait-primary',
+        background_color: '#faf9f6',
+        theme_color: '#16261d',
+        icons: [
+          { src: fallbackIcon, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: fallbackIcon, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: fallback512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: fallback512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      };
+
+      try {
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('dynamic-manifest');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+        const swCode = `
+          const CACHE_NAME = 'marmitas-fit-nanda-v3';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            const url = new URL(event.request.url);
+            if (url.origin !== self.location.origin) return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  if (res && res.ok) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((c) => c.put(event.request, copy).catch(() => {}));
+                  }
+                  return res;
+                })
+                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });

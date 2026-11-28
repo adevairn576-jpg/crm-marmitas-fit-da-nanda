@@ -1,0 +1,2133 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM &amp; Prospecção Inteligente — Marmitas Fit da Nanda</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            nanda: {
+              dark: '#16261d',
+              green: '#15803d',
+              greenSoft: '#dcfce7',
+              pink: '#db2777',
+              pinkHover: '#be185d',
+              pinkSoft: '#fce7f3',
+              bg: '#faf9f6',
+              border: '#e5e2da',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #faf9f6;
+      color: #16261d;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1efe9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5cb;
+      border-radius: 9999px;
+    }
+    .kanban-col {
+      min-height: 430px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-[#16261d] text-white border-b-4 border-[#db2777] sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#db2777] flex items-center justify-center text-white font-extrabold text-lg shadow-sm shrink-0">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+              Cozinhando com propósito • Blumenau/SC
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+            Marmitas Fit da Nanda <span class="text-pink-300 font-semibold text-sm sm:text-base">| CRM &amp; Rotas</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="openNewLeadModal()"
+          class="inline-flex items-center gap-2 bg-[#db2777] hover:bg-[#be185d] text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <i class="fa-solid fa-plus"></i>
+          <span>Novo Lead</span>
+        </button>
+
+        <div class="relative inline-block">
+          <button
+            type="button"
+            onclick="toggleDataMenu()"
+            class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer"
+          >
+            <i class="fa-solid fa-database text-emerald-300"></i>
+            <span class="hidden sm:inline">Dados &amp; Backup</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div
+            id="data-menu"
+            class="hidden absolute right-0 mt-2 w-56 bg-white text-[#16261d] rounded-2xl shadow-xl border border-[#e5e2da] py-2 z-50 text-sm"
+          >
+            <button
+              type="button"
+              onclick="exportJSON(); toggleDataMenu();"
+              class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 font-medium cursor-pointer"
+            >
+              <i class="fa-solid fa-file-code text-[#15803d] w-4"></i>
+              Exportar Backup (JSON)
+            </button>
+            <button
+              type="button"
+              onclick="exportCSV(); toggleDataMenu();"
+              class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 font-medium cursor-pointer"
+            >
+              <i class="fa-solid fa-file-csv text-[#db2777] w-4"></i>
+              Exportar Planilha (CSV)
+            </button>
+            <label
+              class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 flex items-center gap-2.5 font-medium cursor-pointer"
+            >
+              <i class="fa-solid fa-file-import text-sky-600 w-4"></i>
+              Importar Backup (JSON)
+              <input type="file" accept=".json" onchange="importJSON(event); toggleDataMenu();" class="hidden" />
+            </label>
+            <div class="border-t border-slate-100 my-1"></div>
+            <button
+              type="button"
+              onclick="resetToSeedData(); toggleDataMenu();"
+              class="w-full px-4 py-2 text-left hover:bg-rose-50 text-rose-700 flex items-center gap-2.5 text-xs font-semibold cursor-pointer"
+            >
+              <i class="fa-solid fa-rotate-left w-4"></i>
+              Restaurar Base Original (15 leads)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#16261d] text-white border-l-4 border-[#db2777] px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm"
+  >
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toast-text" class="font-medium"></span>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Executive Dashboard KPIs -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Indicadores Executivos">
+      <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+          <span>Leads Mapeados</span>
+          <i class="fa-solid fa-building text-[#16261d]"></i>
+        </div>
+        <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-[#16261d]">15</div>
+        <p id="kpi-total-sub" class="text-xs text-slate-500 mt-1">Ponta Aguda &amp; Vorstadt</p>
+      </div>
+
+      <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+          <span>Quentes / Negociando</span>
+          <i class="fa-solid fa-fire text-[#db2777]"></i>
+        </div>
+        <div id="kpi-hot" class="text-2xl sm:text-3xl font-extrabold text-[#db2777]">0</div>
+        <p class="text-xs text-slate-500 mt-1">Alta prioridade comercial</p>
+      </div>
+
+      <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+          <span>Parcerias Fechadas</span>
+          <i class="fa-solid fa-handshake text-[#15803d]"></i>
+        </div>
+        <div id="kpi-won" class="text-2xl sm:text-3xl font-extrabold text-[#15803d]">0</div>
+        <p class="text-xs text-slate-500 mt-1">Clientes/parceiros ativos</p>
+      </div>
+
+      <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
+          <span>Taxa de Conversão</span>
+          <i class="fa-solid fa-chart-line text-emerald-700"></i>
+        </div>
+        <div id="kpi-conv" class="text-2xl sm:text-3xl font-extrabold text-[#16261d]">0%</div>
+        <p id="kpi-conv-sub" class="text-xs text-slate-500 mt-1">Sobre leads abordados</p>
+      </div>
+
+      <div class="col-span-2 lg:col-span-1 bg-[#16261d] text-white border border-[#16261d] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">
+          <span>Potencial Mensal</span>
+          <i class="fa-solid fa-sack-dollar text-pink-300"></i>
+        </div>
+        <div id="kpi-mrr" class="text-2xl sm:text-2xl font-extrabold text-white">R$ 0,00</div>
+        <p id="kpi-mrr-sub" class="text-xs text-emerald-100/80 mt-1">Base Combo R$ 229,90</p>
+      </div>
+    </section>
+
+    <!-- Smart Follow-up Alerts Bar -->
+    <section
+      id="followup-alert-box"
+      class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm"
+    >
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-extrabold text-amber-950">
+            Radar Inteligente de Follow-up
+          </h2>
+          <p id="followup-summary-text" class="text-xs sm:text-sm text-amber-900"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btn-filter-followup"
+          onclick="toggleFollowupOnlyFilter()"
+          class="text-xs font-bold px-3.5 py-2 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 transition cursor-pointer inline-flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-filter"></i>
+          <span>Mostrar apenas pendentes</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Navigation Switcher + Filters -->
+    <section class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- View Modes -->
+        <div class="inline-flex bg-[#f3f1ec] p-1 rounded-xl self-start" role="tablist">
+          <button
+            type="button"
+            id="view-btn-kanban"
+            onclick="switchMainView('kanban')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer bg-[#15803d] text-white shadow-sm"
+          >
+            <i class="fa-solid fa-table-columns"></i>
+            <span>Funil Kanban</span>
+          </button>
+          <button
+            type="button"
+            id="view-btn-list"
+            onclick="switchMainView('list')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer text-[#16261d] hover:bg-white/60"
+          >
+            <i class="fa-solid fa-list-check"></i>
+            <span>Visão Lista</span>
+          </button>
+          <button
+            type="button"
+            id="view-btn-route"
+            onclick="switchMainView('route')"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer text-[#16261d] hover:bg-white/60"
+          >
+            <i class="fa-solid fa-route text-[#db2777]"></i>
+            <span>Rota do Dia</span>
+          </button>
+        </div>
+
+        <!-- Search & Quick Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1 lg:max-w-3xl">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="filter-search"
+              placeholder="Buscar empresa, rua ou decisor..."
+              oninput="renderAll()"
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#e5e2da] text-xs sm:text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
+            />
+          </div>
+
+          <select
+            id="filter-neighborhood"
+            onchange="renderAll()"
+            class="w-full px-3 py-2 rounded-xl border border-[#e5e2da] text-xs sm:text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
+          >
+            <option value="ALL">Todos os Bairros</option>
+            <option value="Ponta Aguda">Ponta Aguda</option>
+            <option value="Rua Itajaí / Vorstadt">Rua Itajaí / Vorstadt</option>
+            <option value="Outros">Outros Bairros</option>
+          </select>
+
+          <select
+            id="filter-category"
+            onchange="renderAll()"
+            class="w-full px-3 py-2 rounded-xl border border-[#e5e2da] text-xs sm:text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
+          >
+            <option value="ALL">Todas as Categorias</option>
+            <option value="Academia/Estúdio">Academia / Estúdio</option>
+            <option value="Empresa/Escritório">Empresa / Escritório</option>
+            <option value="Saúde/Clínica">Saúde / Clínica</option>
+            <option value="Cliente Particular">Cliente Particular</option>
+          </select>
+
+          <select
+            id="filter-temp"
+            onchange="renderAll()"
+            class="w-full px-3 py-2 rounded-xl border border-[#e5e2da] text-xs sm:text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
+          >
+            <option value="ALL">Todas Temperaturas</option>
+            <option value="Quente">🔥 Quente</option>
+            <option value="Morno">🌤️ Morno</option>
+            <option value="Frio">❄️ Frio</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: KANBAN PIPELINE -->
+    <section id="view-kanban" class="overflow-x-auto custom-scroll pb-4">
+      <div id="kanban-board" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 min-w-full"></div>
+    </section>
+
+    <!-- VIEW 2: TABLE / LIST VIEW -->
+    <section id="view-list" class="hidden bg-white border border-[#e5e2da] rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-[#16261d] text-white text-xs uppercase tracking-wider">
+              <th class="py-3.5 px-4">Empresa / Lead</th>
+              <th class="py-3.5 px-4">Região &amp; Endereço</th>
+              <th class="py-3.5 px-4">Etapa do Funil</th>
+              <th class="py-3.5 px-4">Score / Temp.</th>
+              <th class="py-3.5 px-4">Retorno</th>
+              <th class="py-3.5 px-4 text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="list-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ROTA DO DIA (SMART FIELD ROUTE PLANNER) -->
+    <section id="view-route" class="hidden space-y-5">
+      <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[#db2777]">
+            Planejador de Campo • Blumenau
+          </span>
+          <h2 class="text-xl font-extrabold text-[#16261d]">
+            Rota Inteligente de Visitas Presenciais
+          </h2>
+          <p class="text-sm text-slate-600">
+            Agrupamento geográfico otimizado para entregar kits de degustação e conversar com decisores sem perder tempo no trânsito.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            id="route-axis-select"
+            onchange="renderRouteView()"
+            class="px-3.5 py-2.5 rounded-xl border border-[#e5e2da] text-sm font-bold bg-[#faf9f6] text-[#16261d] focus:outline-none focus:border-[#15803d]"
+          >
+            <option value="ponta-aguda-express">Rota 1: Ponta Aguda Express (Av. Brasil / R. Uruguai / Buenos Aíres)</option>
+            <option value="republica-argentina">Rota 2: Eixo República Argentina &amp; Missões (Ponta Aguda)</option>
+            <option value="rua-itajai">Rota 3: Corredor Rua Itajaí (Vorstadt)</option>
+            <option value="todos-pendentes">Todos os Leads Não Visitados Hoje</option>
+          </select>
+
+          <a
+            id="google-maps-route-link"
+            href="https://www.google.com/maps/dir/Av.+Brasil,+311+-+Ponta+Aguda,+Blumenau+-+SC/Rua+Uruguai,+111+-+Ponta+Aguda,+Blumenau+-+SC/R.+Buenos+Aires,+131+-+Ponta+Aguda,+Blumenau+-+SC"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-sm transition"
+          >
+            <i class="fa-solid fa-diamond-turn-right"></i>
+            <span>Abrir Trajeto no Google Maps</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="route-stops-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: WHATSAPP PERSUASIVE SCRIPT GENERATOR -->
+  <div
+    id="whatsapp-modal"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-[#e5e2da] rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden">
+      <div class="bg-[#16261d] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#db2777]">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+            Abordagem Persuasiva Inteligente
+          </p>
+          <h3 id="wa-modal-title" class="text-lg font-extrabold">Enviar WhatsApp</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeWhatsAppModal()"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Decisor / Contato</label>
+            <input
+              type="text"
+              id="wa-decisor-input"
+              placeholder="Ex.: Carlos / Coordenação"
+              oninput="regenerateWhatsAppScript()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#15803d]"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Estilo de Abordagem</label>
+            <select
+              id="wa-style-select"
+              onchange="regenerateWhatsAppScript()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#15803d]"
+            >
+              <option value="auto">Automático pelo Perfil do Lead</option>
+              <option value="academia-direta">Academia: Retenção &amp; Resultado (Direta)</option>
+              <option value="academia-curta">Academia: Ultra-Curta (Recepção/Dono)</option>
+              <option value="empresa">Empresa/Saúde: Almoço de Equipe &amp; Cestinhas</option>
+              <option value="particular">Cliente Particular: Combo 20 Itens (R$ 229,90)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-[#f4f9f5] border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 flex items-start gap-2">
+          <i class="fa-solid fa-lightbulb text-[#15803d] mt-0.5"></i>
+          <span id="wa-strategy-tip"></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
+            Mensagem Pronta (Editável antes do envio)
+          </label>
+          <textarea
+            id="wa-script-textarea"
+            rows="7"
+            class="w-full p-3.5 rounded-xl border border-slate-300 text-sm leading-relaxed text-slate-800 focus:outline-none focus:border-[#15803d]"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="executeWhatsAppLaunch()"
+            class="flex-1 py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+          >
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Abrir WhatsApp &amp; Registrar Envio</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyWhatsAppScriptOnly()"
+            class="py-3 px-4 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#db2777] border border-pink-200 font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <i class="fa-regular fa-copy"></i>
+            <span>Copiar Texto</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: LEAD TRACKING DRAWER / HISTORY -->
+  <div
+    id="lead-detail-modal"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-[#e5e2da] rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-[#16261d] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#db2777] shrink-0">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="detail-cat-badge" class="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full text-emerald-200"></span>
+            <span id="detail-score-badge" class="text-[11px] font-bold uppercase tracking-wider bg-[#db2777] px-2.5 py-0.5 rounded-full text-white"></span>
+          </div>
+          <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold mt-1"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeLeadDetailModal()"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
+        <!-- Quick Status & Info Form -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#faf9f6] p-4 rounded-2xl border border-[#e5e2da]">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Etapa no Funil</label>
+            <select
+              id="detail-stage"
+              onchange="updateLeadMetaField('stage', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"
+            >
+              <option value="1. Novo Lead">1. Novo Lead</option>
+              <option value="2. Mensagem Enviada">2. Mensagem Enviada</option>
+              <option value="3. Degustação / Visita Agendada">3. Degustação / Visita Agendada</option>
+              <option value="4. Proposta / Negociação">4. Proposta / Negociação</option>
+              <option value="5. Parceria Fechada">5. Parceria Fechada</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Temperatura</label>
+            <select
+              id="detail-temp"
+              onchange="updateLeadMetaField('temperature', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"
+            >
+              <option value="Quente">🔥 Quente</option>
+              <option value="Morno">🌤️ Morno</option>
+              <option value="Frio">❄️ Frio</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Decisor</label>
+            <input
+              type="text"
+              id="detail-decisor"
+              placeholder="Quem decide a parceria?"
+              onchange="updateLeadMetaField('decisor', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Próximo Follow-up</label>
+            <input
+              type="date"
+              id="detail-next-date"
+              onchange="updateLeadMetaField('nextFollowup', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefone / WhatsApp</label>
+            <input
+              type="text"
+              id="detail-phone"
+              onchange="updateLeadMetaField('phone', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Receita Mensal Estimada (R$)</label>
+            <input
+              type="number"
+              step="10"
+              id="detail-est-value"
+              onchange="updateLeadMetaField('estimatedMonthlyValue', parseFloat(this.value) || 0)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Endereço &amp; Horário</label>
+            <p id="detail-address-display" class="text-xs sm:text-sm text-slate-700 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Register New Interaction -->
+        <div class="border border-emerald-200 bg-[#f4f9f5] rounded-2xl p-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-[#16261d] flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-[#15803d]"></i>
+            Registrar Nova Interação / Rastreamento
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select
+              id="new-log-type"
+              class="px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-semibold"
+            >
+              <option value="WhatsApp">💬 WhatsApp</option>
+              <option value="Visita Presencial">🚶 Visita Presencial</option>
+              <option value="Entrega de Degustação">🥗 Entrega de Degustação</option>
+              <option value="Ligação">📞 Ligação</option>
+              <option value="Retorno / Fechamento">🤝 Retorno / Fechamento</option>
+            </select>
+            <input
+              type="text"
+              id="new-log-note"
+              placeholder="Ex.: Deixei 2 marmitas na recepção com a Ana..."
+              class="sm:col-span-2 px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white"
+            />
+          </div>
+          <div class="flex justify-end">
+            <button
+              type="button"
+              onclick="addInteractionLog()"
+              class="bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition cursor-pointer inline-flex items-center gap-2"
+            >
+              <i class="fa-solid fa-plus"></i>
+              <span>Salvar no Histórico</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- History Timeline -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+            Linha do Tempo de Contatos
+          </h4>
+          <ul id="detail-history-list" class="space-y-2.5"></ul>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <button
+          type="button"
+          onclick="deleteCurrentLead()"
+          class="text-xs font-bold text-rose-600 hover:text-rose-800 inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <i class="fa-solid fa-trash"></i>
+          <span>Excluir Lead</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openWhatsAppFromDetail()"
+            class="bg-[#db2777] hover:bg-[#be185d] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl inline-flex items-center gap-2 cursor-pointer"
+          >
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Abordar no WhatsApp</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeLeadDetailModal()"
+            class="bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: NEW LEAD FORM WITH AUTO SCORE -->
+  <div
+    id="new-lead-modal"
+    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white border border-[#e5e2da] rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-[#16261d] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#db2777]">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+            Prospecção &amp; Cadastro Inteligente
+          </p>
+          <h3 class="text-lg font-extrabold">Adicionar Novo Lead / Empresa</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeNewLeadModal()"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewLead(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Empresa / Cliente *</label>
+            <input
+              type="text"
+              id="nl-name"
+              required
+              placeholder="Ex.: Clínica Vida Plena ou Mariana (Cliente)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+            <select
+              id="nl-category"
+              onchange="recalculateNewLeadScore()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="Academia/Estúdio">Academia / Estúdio</option>
+              <option value="Empresa/Escritório">Empresa / Escritório</option>
+              <option value="Saúde/Clínica">Saúde / Clínica</option>
+              <option value="Cliente Particular">Cliente Particular</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Bairro / Região *</label>
+            <select
+              id="nl-neighborhood"
+              onchange="recalculateNewLeadScore()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="Ponta Aguda">Ponta Aguda</option>
+              <option value="Rua Itajaí / Vorstadt">Rua Itajaí / Vorstadt</option>
+              <option value="Outros">Outro Bairro (Blumenau)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefone / WhatsApp *</label>
+            <input
+              type="text"
+              id="nl-phone"
+              required
+              placeholder="(47) 99999-9999"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Porte (Alunos / Equipe)</label>
+            <select
+              id="nl-size"
+              onchange="recalculateNewLeadScore()"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="grande">Grande (+40 pessoas)</option>
+              <option value="medio" selected>Médio (15 a 40 pessoas)</option>
+              <option value="pequeno">Pequeno / Individual (1 a 14)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Endereço Completo</label>
+            <input
+              type="text"
+              id="nl-address"
+              placeholder="Ex.: Av. Brasil, 500 - Ponta Aguda"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Decisor</label>
+            <input
+              type="text"
+              id="nl-decisor"
+              placeholder="Ex.: Coordenador João"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Temperatura Inicial</label>
+            <select
+              id="nl-temp"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+            >
+              <option value="Morno">🌤️ Morno</option>
+              <option value="Quente">🔥 Quente</option>
+              <option value="Frio">❄️ Frio</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Real-Time Score Preview -->
+        <div class="bg-[#f4f9f5] border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-[#15803d] block">Score de Potencial Calculado</span>
+            <span id="nl-score-reason" class="text-xs text-slate-600">Alta aderência + rota prioritária</span>
+          </div>
+          <div class="text-right">
+            <span id="nl-score-val" class="text-2xl font-extrabold text-[#16261d]">85</span>
+            <span class="text-xs font-bold text-slate-500">/100</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeNewLeadModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-[#db2777] hover:bg-[#be185d] text-white text-sm font-extrabold cursor-pointer"
+          >
+            Salvar Lead
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'marmitas_fit_nanda_crm_v1';
+    const COMBO_UNIT_PRICE = 229.90;
+
+    const FUNNEL_STAGES = [
+      '1. Novo Lead',
+      '2. Mensagem Enviada',
+      '3. Degustação / Visita Agendada',
+      '4. Proposta / Negociação',
+      '5. Parceria Fechada'
+    ];
+
+    /**
+     * Returns an ISO date string (YYYY-MM-DD) offset by `days` from today.
+     */
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+
+    /**
+     * Returns today's date in YYYY-MM-DD format.
+     */
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    // 15 Pre-loaded real businesses mapped in Ponta Aguda & Rua Itajaí/Vorstadt (Blumenau)
+    const INITIAL_LEADS = [
+      {
+        id: 'lead-01',
+        name: 'CTC - Centro de Transformação do Corpo',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. Paraguay, 90 - Ponta Aguda, Blumenau',
+        phone: '(47) 99152-6594',
+        hours: 'Seg–Sex 5h15–21h15',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 94,
+        estimatedMonthlyValue: 919.60,
+        routeGroup: 'republica-argentina',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Centro de transformação corporal na Ponta Aguda. Alto potencial para combos semanais.' }
+        ]
+      },
+      {
+        id: 'lead-02',
+        name: 'Balance Pilates e Treinamento Funcional',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'Av. Brasil, 311 - Ponta Aguda, Blumenau',
+        phone: '(47) 99260-3478',
+        hours: 'Seg–Sex 7h30–22h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 92,
+        estimatedMonthlyValue: 919.60,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Ponto 1 da Rota Ponta Aguda Express na Av. Brasil.' }
+        ]
+      },
+      {
+        id: 'lead-03',
+        name: 'Pilates Ivana Henn',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'Av. Brasil, 469 - Ponta Aguda, Blumenau',
+        phone: '(47) 3037-3838',
+        hours: 'Seg–Sex 7h–23h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 86,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Mesmo corredor da Av. Brasil. Visitar na sequência do Balance Pilates.' }
+        ]
+      },
+      {
+        id: 'lead-04',
+        name: 'Studio Pilates Caroline Polinski',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. Chile, 225 - Ponta Aguda, Blumenau',
+        phone: '(47) 98839-9630',
+        hours: 'Seg–Qui 7h–20h | Sex até 19h',
+        decisor: 'Caroline Polinski',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 85,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(3),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(3), type: 'Mapeamento', note: 'Atendimento próximo aos alunos na Rua Chile.' }
+        ]
+      },
+      {
+        id: 'lead-05',
+        name: 'Patrícia Mueller Pilates',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'Rua Uruguai, 58 - Ponta Aguda, Blumenau',
+        phone: '(47) 99281-9911',
+        hours: 'Seg–Qui até 20h | Sex até 10h',
+        decisor: 'Patrícia Mueller',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 90,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(3),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(3), type: 'Mapeamento', note: 'Na Rua Uruguai, ao lado da Franciele Hahne e Krueger.' }
+        ]
+      },
+      {
+        id: 'lead-06',
+        name: 'Franciele Hahne Personal Studio',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Ponta Aguda',
+        address: 'Rua Uruguai, 111 - Sala 04 - Ponta Aguda, Blumenau',
+        phone: '(47) 99222-0192',
+        hours: 'Seg–Qui 6h–20h30 | Sex 6h–12h',
+        decisor: 'Franciele Hahne',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 93,
+        estimatedMonthlyValue: 919.60,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(2),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(2), type: 'Mapeamento', note: 'Estúdio de personal no mesmo edifício da Krueger & Rodrigues Alves.' }
+        ]
+      },
+      {
+        id: 'lead-07',
+        name: 'FV Coworking e Café',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. Buenos Aíres, 131 - Ponta Aguda, Blumenau',
+        phone: '(47) 3236-4100',
+        hours: 'Seg–Sex 8h–18h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 91,
+        estimatedMonthlyValue: 1149.50,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Ponto multiplicador: diversas equipes e autônomos no mesmo local.' }
+        ]
+      },
+      {
+        id: 'lead-08',
+        name: 'Contec',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. República Argentina, 269 - Ponta Aguda, Blumenau',
+        phone: '(47) 3322-8222',
+        hours: 'Seg–Sex 7h30–17h30',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 82,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'republica-argentina',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(5),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(5), type: 'Mapeamento', note: 'Escritório no início da República Argentina. Bom para rota de almoço.' }
+        ]
+      },
+      {
+        id: 'lead-09',
+        name: 'Conexão Contabilidade',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. das Missões, 258 - 1º Andar - Ponta Aguda, Blumenau',
+        phone: '(47) 3488-6088',
+        hours: 'Seg–Sex 7h45–17h30',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 83,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'republica-argentina',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(5),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(5), type: 'Mapeamento', note: 'Equipe administrativa fixa. Oferecer entrega semanal + cestinhas.' }
+        ]
+      },
+      {
+        id: 'lead-10',
+        name: 'Krueger & Rodrigues Alves',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Ponta Aguda',
+        address: 'Rua Uruguai, 111 - Salas 5 e 6 - Ponta Aguda, Blumenau',
+        phone: '(47) 3327-5876',
+        hours: 'Ter–Sex 9h–18h | Seg 13h–18h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 84,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'ponta-aguda-express',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(3),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(3), type: 'Mapeamento', note: 'Mesmo prédio da Franciele Hahne na Rua Uruguai, 111.' }
+        ]
+      },
+      {
+        id: 'lead-11',
+        name: 'Centro de Atenção Integral à Saúde da Mulher',
+        category: 'Saúde/Clínica',
+        neighborhood: 'Ponta Aguda',
+        address: 'R. República Argentina, 2077 - Ponta Aguda, Blumenau',
+        phone: '(47) 3381-7821',
+        hours: 'Seg–Sex 7h–19h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 89,
+        estimatedMonthlyValue: 1149.50,
+        routeGroup: 'republica-argentina',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Profissionais de saúde em turnos longos que levam marmita.' }
+        ]
+      },
+      {
+        id: 'lead-12',
+        name: 'Full Body Academia Blumenau',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Rua Itajaí / Vorstadt',
+        address: 'R. Itajaí, 2560 - Vorstadt, Blumenau',
+        phone: '(47) 99952-4828',
+        hours: 'Seg–Sex 6h–22h',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 95,
+        estimatedMonthlyValue: 1379.40,
+        routeGroup: 'rua-itajai',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(2),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(2), type: 'Mapeamento', note: 'Academia grande na Rua Itajaí. Alto fluxo no fim da tarde.' }
+        ]
+      },
+      {
+        id: 'lead-13',
+        name: 'Leandro Diman Personal Studio',
+        category: 'Academia/Estúdio',
+        neighborhood: 'Rua Itajaí / Vorstadt',
+        address: 'R. Itajaí, 3283 - Vorstadt, Blumenau',
+        phone: '(47) 99220-5356',
+        hours: 'Seg, Ter, Qui, Sex 5h30–22h | Qua até 19h',
+        decisor: 'Leandro Diman',
+        stage: '1. Novo Lead',
+        temperature: 'Quente',
+        score: 91,
+        estimatedMonthlyValue: 919.60,
+        routeGroup: 'rua-itajai',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(2),
+        nextFollowup: todayISO(),
+        history: [
+          { date: daysAgoISO(2), type: 'Mapeamento', note: 'Estúdio de personal com acompanhamento direto aos alunos.' }
+        ]
+      },
+      {
+        id: 'lead-14',
+        name: 'DML Transportes',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Rua Itajaí / Vorstadt',
+        address: 'R. Itajaí, 2957 - Vorstadt, Blumenau',
+        phone: '(47) 3264-7874',
+        hours: 'Comercial Seg–Sex',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 80,
+        estimatedMonthlyValue: 689.70,
+        routeGroup: 'rua-itajai',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Equipe administrativa e operacional na Rua Itajaí.' }
+        ]
+      },
+      {
+        id: 'lead-15',
+        name: 'Tex Cotton',
+        category: 'Empresa/Escritório',
+        neighborhood: 'Rua Itajaí / Vorstadt',
+        address: 'R. Itajaí, 948 - Vorstadt, Blumenau',
+        phone: '(47) 3306-5200',
+        hours: 'Seg–Sex 7h30–12h e 13h–17h15',
+        decisor: '',
+        stage: '1. Novo Lead',
+        temperature: 'Morno',
+        score: 85,
+        estimatedMonthlyValue: 919.60,
+        routeGroup: 'rua-itajai',
+        visitedToday: false,
+        lastContactDate: daysAgoISO(4),
+        nextFollowup: '',
+        history: [
+          { date: daysAgoISO(4), type: 'Mapeamento', note: 'Empresa com intervalo fixo de almoço na Rua Itajaí.' }
+        ]
+      }
+    ];
+
+    let leads = [];
+    let currentView = 'kanban';
+    let filterFollowupOnly = false;
+    let activeWhatsAppLeadId = null;
+    let activeDetailLeadId = null;
+
+    /**
+     * Loads persisted leads from localStorage or falls back to the 15 seed leads.
+     */
+    function loadLeads() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            leads = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao ler localStorage:', e);
+      }
+      leads = JSON.parse(JSON.stringify(INITIAL_LEADS));
+      saveLeads();
+    }
+
+    /**
+     * Persists current leads array to localStorage safely.
+     */
+    function saveLeads() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+      } catch (e) {
+        console.warn('Erro ao salvar localStorage:', e);
+      }
+    }
+
+    /**
+     * Displays a non-blocking toast notification instead of alert().
+     */
+    function showToast(msg, isWarning = false) {
+      const box = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-text');
+      const icon = document.getElementById('toast-icon');
+      text.textContent = msg;
+      icon.className = isWarning
+        ? 'fa-solid fa-triangle-exclamation text-amber-400 text-base'
+        : 'fa-solid fa-circle-check text-emerald-400 text-base';
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    /**
+     * Formats numeric values as Brazilian Real (BRL).
+     */
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    /**
+     * Formats YYYY-MM-DD strings to DD/MM/YYYY.
+     */
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '—';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    /**
+     * Calculates days elapsed since a YYYY-MM-DD date string.
+     */
+    function daysSince(isoStr) {
+      if (!isoStr) return 999;
+      const then = new Date(isoStr + 'T00:00:00');
+      const now = new Date(todayISO() + 'T00:00:00');
+      return Math.floor((now - then) / (1000 * 60 * 60 * 24));
+    }
+
+    /**
+     * Determines if a non-closed lead requires follow-up today.
+     */
+    function needsFollowup(lead) {
+      if (lead.stage === '5. Parceria Fechada') return false;
+      const today = todayISO();
+      if (lead.nextFollowup && lead.nextFollowup <= today) return true;
+      if (daysSince(lead.lastContactDate) >= 3) return true;
+      return false;
+    }
+
+    /**
+     * Applies active search, neighborhood, category, temperature, and follow-up filters.
+     */
+    function getFilteredLeads() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const neigh = document.getElementById('filter-neighborhood').value;
+      const cat = document.getElementById('filter-category').value;
+      const temp = document.getElementById('filter-temp').value;
+
+      return leads.filter((lead) => {
+        if (filterFollowupOnly && !needsFollowup(lead)) return false;
+        if (neigh !== 'ALL' && lead.neighborhood !== neigh) return false;
+        if (cat !== 'ALL' && lead.category !== cat) return false;
+        if (temp !== 'ALL' && lead.temperature !== temp) return false;
+        if (search) {
+          const hay = `${lead.name} ${lead.address} ${lead.decisor || ''} ${lead.phone}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    /**
+     * Updates executive KPIs and the Radar Inteligente de Follow-up banner.
+     */
+    function updateKPIs() {
+      const total = leads.length;
+      const hotCount = leads.filter(
+        (l) => (l.temperature === 'Quente' || l.stage === '3. Degustação / Visita Agendada' || l.stage === '4. Proposta / Negociação') && l.stage !== '5. Parceria Fechada'
+      ).length;
+      const wonLeads = leads.filter((l) => l.stage === '5. Parceria Fechada');
+      const contactedCount = leads.filter((l) => l.stage !== '1. Novo Lead').length;
+      const convRate = contactedCount > 0 ? Math.round((wonLeads.length / contactedCount) * 100) : 0;
+
+      const activeMRR = wonLeads.reduce((acc, l) => acc + (Number(l.estimatedMonthlyValue) || COMBO_UNIT_PRICE), 0);
+      const pipelineMRR = leads
+        .filter((l) => l.stage !== '5. Parceria Fechada')
+        .reduce((acc, l) => acc + (Number(l.estimatedMonthlyValue) || COMBO_UNIT_PRICE) * 0.35, 0);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-hot').textContent = hotCount;
+      document.getElementById('kpi-won').textContent = wonLeads.length;
+      document.getElementById('kpi-conv').textContent = `${convRate}%`;
+      document.getElementById('kpi-conv-sub').textContent = `${wonLeads.length} de ${contactedCount} abordados`;
+
+      if (activeMRR > 0) {
+        document.getElementById('kpi-mrr').textContent = formatBRL(activeMRR);
+        document.getElementById('kpi-mrr-sub').textContent = `+ ${formatBRL(pipelineMRR)} em negociação`;
+      } else {
+        document.getElementById('kpi-mrr').textContent = formatBRL(pipelineMRR);
+        document.getElementById('kpi-mrr-sub').textContent = `Previsão ponderada do funil`;
+      }
+
+      const pendingFollowups = leads.filter(needsFollowup);
+      const summaryEl = document.getElementById('followup-summary-text');
+      const btnFilter = document.getElementById('btn-filter-followup');
+
+      if (pendingFollowups.length === 0) {
+        summaryEl.textContent = 'Tudo em dia! Nenhum lead com retorno atrasado ou parado há mais de 3 dias.';
+      } else {
+        const sampleNames = pendingFollowups.slice(0, 3).map((l) => l.name).join(', ');
+        summaryEl.innerHTML = `<strong>${pendingFollowups.length} ${pendingFollowups.length === 1 ? 'lead precisa' : 'leads precisam'} de ação hoje</strong> (sem contato há 3+ dias ou retorno agendado): ${sampleNames}${pendingFollowups.length > 3 ? '...' : ''}`;
+      }
+
+      btnFilter.className = filterFollowupOnly
+        ? 'text-xs font-extrabold px-3.5 py-2 rounded-xl bg-amber-600 text-white transition cursor-pointer inline-flex items-center gap-1.5'
+        : 'text-xs font-bold px-3.5 py-2 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-amber-950 transition cursor-pointer inline-flex items-center gap-1.5';
+    }
+
+    /**
+     * Toggles the pending follow-up filter and re-renders active views.
+     */
+    function toggleFollowupOnlyFilter() {
+      filterFollowupOnly = !filterFollowupOnly;
+      renderAll();
+    }
+
+    /**
+     * Switches between Kanban, List, and Route views.
+     */
+    function switchMainView(view) {
+      currentView = view;
+      ['kanban', 'list', 'route'].forEach((v) => {
+        const btn = document.getElementById(`view-btn-${v}`);
+        const sec = document.getElementById(`view-${v}`);
+        const active = v === view;
+        sec.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer bg-[#15803d] text-white shadow-sm'
+          : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer text-[#16261d] hover:bg-white/60';
+      });
+      renderAll();
+    }
+
+    /**
+     * Returns a styled badge HTML snippet for lead temperature.
+     */
+    function getTempBadge(temp) {
+      if (temp === 'Quente') return '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-[#be185d]">🔥 Quente</span>';
+      if (temp === 'Morno') return '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🌤️ Morno</span>';
+      return '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">❄️ Frio</span>';
+    }
+
+    /**
+     * Returns FontAwesome icon classes for each lead category.
+     */
+    function getCategoryIcon(cat) {
+      if (cat === 'Academia/Estúdio') return 'fa-dumbbell text-[#15803d]';
+      if (cat === 'Saúde/Clínica') return 'fa-heart-pulse text-[#db2777]';
+      if (cat === 'Cliente Particular') return 'fa-user text-sky-600';
+      return 'fa-briefcase text-amber-700';
+    }
+
+    /**
+     * Renders the 5-stage Kanban board.
+     */
+    function renderKanban() {
+      const board = document.getElementById('kanban-board');
+      const filtered = getFilteredLeads();
+      board.innerHTML = '';
+
+      FUNNEL_STAGES.forEach((stage, idx) => {
+        const stageLeads = filtered.filter((l) => l.stage === stage);
+        const col = document.createElement('div');
+        col.className = 'bg-[#f3f1ec] border border-[#e5e2da] rounded-2xl p-3 flex flex-col kanban-col';
+
+        const headerColor =
+          idx === 4 ? 'bg-[#15803d] text-white' : idx >= 2 ? 'bg-[#16261d] text-white' : 'bg-white text-[#16261d] border border-[#e5e2da]';
+
+        col.innerHTML = `
+          <div class="${headerColor} rounded-xl px-3 py-2.5 mb-3 flex items-center justify-between gap-2 shadow-2xs">
+            <span class="text-xs font-extrabold tracking-tight">${stage}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${idx >= 2 ? 'bg-white/20 text-white' : 'bg-emerald-100 text-[#15803d]'}">
+              ${stageLeads.length}
+            </span>
+          </div>
+          <div class="space-y-2.5 flex-1">
+            ${
+              stageLeads.length === 0
+                ? '<div class="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">Nenhum lead nesta etapa</div>'
+                : stageLeads
+                    .map((lead) => {
+                      const alertFlag = needsFollowup(lead);
+                      return `
+                        <div class="bg-white border ${alertFlag ? 'border-amber-400' : 'border-[#e5e2da]'} rounded-xl p-3.5 shadow-2xs hover:shadow-md transition space-y-2.5">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                              <i class="fa-solid ${getCategoryIcon(lead.category)}"></i>
+                              <span>${lead.neighborhood}</span>
+                            </div>
+                            ${getTempBadge(lead.temperature)}
+                          </div>
+
+                          <div>
+                            <button
+                              type="button"
+                              onclick="openLeadDetailModal('${lead.id}')"
+                              class="text-left font-extrabold text-sm text-[#16261d] hover:text-[#db2777] leading-snug cursor-pointer"
+                            >
+                              ${lead.name}
+                            </button>
+                            <p class="text-[11px] text-slate-500 mt-0.5 truncate" title="${lead.address}">
+                              ${lead.address}
+                            </p>
+                          </div>
+
+                          <div class="flex items-center justify-between text-[11px] text-slate-600 bg-[#faf9f6] px-2.5 py-1.5 rounded-lg">
+                            <span>Score: <strong>${lead.score}</strong>/100</span>
+                            <span>${lead.decisor ? '👤 ' + lead.decisor : 'Sem decisor'}</span>
+                          </div>
+
+                          ${
+                            alertFlag
+                              ? `<div class="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-1 rounded-md flex items-center gap-1.5">
+                                  <i class="fa-solid fa-clock"></i>
+                                  <span>${lead.nextFollowup ? 'Retorno: ' + formatDateBR(lead.nextFollowup) : 'Parado há ' + daysSince(lead.lastContactDate) + 'd'}</span>
+                                </div>`
+                              : ''
+                          }
+
+                          <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+                            <button
+                              type="button"
+                              onclick="openWhatsAppModal('${lead.id}')"
+                              class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                            >
+                              <i class="fa-brands fa-whatsapp"></i>
+                              <span>Abordar</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onclick="openLeadDetailModal('${lead.id}')"
+                              title="Histórico e detalhes"
+                              class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                            >
+                              <i class="fa-solid fa-clock-rotate-left"></i>
+                            </button>
+
+                            ${
+                              idx < FUNNEL_STAGES.length - 1
+                                ? `<button
+                                    type="button"
+                                    onclick="advanceLeadStage('${lead.id}')"
+                                    title="Avançar etapa"
+                                    class="py-1.5 px-2.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-[#db2777] font-bold text-xs cursor-pointer"
+                                  >
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                  </button>`
+                                : ''
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        `;
+        board.appendChild(col);
+      });
+    }
+
+    /**
+     * Renders the tabular list view for leads.
+     */
+    function renderListView() {
+      const tbody = document.getElementById('list-tbody');
+      const filtered = getFilteredLeads();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">Nenhum lead encontrado com os filtros atuais.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((lead) => {
+          const alertFlag = needsFollowup(lead);
+          return `
+            <tr class="hover:bg-[#faf9f6] transition">
+              <td class="py-3.5 px-4">
+                <div class="font-extrabold text-[#16261d]">${lead.name}</div>
+                <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                  <span><i class="fa-solid ${getCategoryIcon(lead.category)} mr-1"></i>${lead.category}</span>
+                  <span>•</span>
+                  <span class="font-semibold text-[#15803d]">${lead.phone}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-xs text-slate-700">${lead.neighborhood}</div>
+                <div class="text-xs text-slate-500">${lead.address}</div>
+              </td>
+              <td class="py-3.5 px-4">
+                <select
+                  onchange="changeLeadStageDirect('${lead.id}', this.value)"
+                  class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white"
+                >
+                  ${FUNNEL_STAGES.map((st) => `<option value="${st}" ${st === lead.stage ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-[#16261d]">${lead.score} pts</span>
+                  ${getTempBadge(lead.temperature)}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-xs">
+                ${
+                  alertFlag
+                    ? `<span class="font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md">
+                        ${lead.nextFollowup ? formatDateBR(lead.nextFollowup) : daysSince(lead.lastContactDate) + 'd sem contato'}
+                      </span>`
+                    : `<span class="text-slate-500">${lead.nextFollowup ? formatDateBR(lead.nextFollowup) : 'Em dia'}</span>`
+                }
+              </td>
+              <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="openWhatsAppModal('${lead.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onclick="openLeadDetailModal('${lead.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                >
+                  Detalhes
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Renders the Smart Field Route Planner (Rota do Dia) and updates Google Maps multi-stop URL.
+     */
+    function renderRouteView() {
+      const axis = document.getElementById('route-axis-select').value;
+      const container = document.getElementById('route-stops-container');
+      const mapsLink = document.getElementById('google-maps-route-link');
+
+      let routeLeads = [];
+      if (axis === 'todos-pendentes') {
+        routeLeads = leads.filter((l) => !l.visitedToday && l.stage !== '5. Parceria Fechada');
+      } else {
+        routeLeads = leads.filter((l) => l.routeGroup === axis);
+      }
+
+      if (routeLeads.length > 0) {
+        const stops = routeLeads.slice(0, 8).map((l) => encodeURIComponent(l.address + ', Blumenau - SC'));
+        mapsLink.href = `https://www.google.com/maps/dir/${stops.join('/')}`;
+      }
+
+      if (routeLeads.length === 0) {
+        container.innerHTML = '<div class="col-span-full bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-slate-500">Nenhuma parada pendente nesta rota.</div>';
+        return;
+      }
+
+      container.innerHTML = routeLeads
+        .map((lead, index) => {
+          return `
+            <div class="bg-white border ${lead.visitedToday ? 'border-emerald-400 bg-emerald-50/30' : 'border-[#e5e2da]'} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-full ${lead.visitedToday ? 'bg-[#15803d]' : 'bg-[#16261d]'} text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                    ${lead.visitedToday ? '<i class="fa-solid fa-check"></i>' : index + 1}
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-[#db2777]">${lead.category} • ${lead.hours || 'Comercial'}</span>
+                    <h3 class="font-extrabold text-base text-[#16261d]">${lead.name}</h3>
+                    <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-[#15803d] mr-1"></i>${lead.address}</p>
+                    <p class="text-xs font-bold text-slate-700 mt-1"><i class="fa-solid fa-phone text-slate-400 mr-1"></i>${lead.phone} ${lead.decisor ? '• Decisor: ' + lead.decisor : ''}</p>
+                  </div>
+                </div>
+                ${getTempBadge(lead.temperature)}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onclick="toggleRouteCheckIn('${lead.id}')"
+                  class="px-3.5 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition cursor-pointer ${
+                    lead.visitedToday
+                      ? 'bg-emerald-100 text-[#15803d] border border-emerald-300'
+                      : 'bg-[#16261d] hover:bg-slate-800 text-white'
+                  }"
+                >
+                  <i class="fa-solid ${lead.visitedToday ? 'fa-circle-check' : 'fa-location-crosshairs'}"></i>
+                  <span>${lead.visitedToday ? 'Visita Registrada Hoje' : 'Check-in de Visita na Rua'}</span>
+                </button>
+
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openWhatsAppModal('${lead.id}')"
+                    class="px-3 py-2 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <i class="fa-brands fa-whatsapp"></i> Script
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openLeadDetailModal('${lead.id}')"
+                    class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                  >
+                    Histórico
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Toggles daily field visit check-in and advances early-stage leads to tasting/visit.
+     */
+    function toggleRouteCheckIn(leadId) {
+      const lead = leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      lead.visitedToday = !lead.visitedToday;
+      if (lead.visitedToday) {
+        lead.lastContactDate = todayISO();
+        if (lead.stage === '1. Novo Lead' || lead.stage === '2. Mensagem Enviada') {
+          lead.stage = '3. Degustação / Visita Agendada';
+        }
+        lead.history.unshift({
+          date: todayISO(),
+          type: 'Visita Presencial (Check-in)',
+          note: 'Visita realizada na rota presencial em Blumenau.'
+        });
+        showToast(`Check-in registrado em ${lead.name}!`);
+      }
+      saveLeads();
+      renderAll();
+    }
+
+    /**
+     * Advances a lead to the next stage in the funnel.
+     */
+    function advanceLeadStage(leadId) {
+      const lead = leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      const idx = FUNNEL_STAGES.indexOf(lead.stage);
+      if (idx >= 0 && idx < FUNNEL_STAGES.length - 1) {
+        lead.stage = FUNNEL_STAGES[idx + 1];
+        lead.lastContactDate = todayISO();
+        lead.history.unshift({
+          date: todayISO(),
+          type: 'Avanço de Funil',
+          note: `Movido para "${lead.stage}".`
+        });
+        saveLeads();
+        renderAll();
+        showToast(`${lead.name} avançou para ${lead.stage}`);
+      }
+    }
+
+    /**
+     * Updates a lead's stage directly from the list selector.
+     */
+    function changeLeadStageDirect(leadId, newStage) {
+      const lead = leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      lead.stage = newStage;
+      lead.lastContactDate = todayISO();
+      lead.history.unshift({
+        date: todayISO(),
+        type: 'Alteração de Etapa',
+        note: `Etapa alterada para "${newStage}".`
+      });
+      saveLeads();
+      renderAll();
+      showToast(`Etapa atualizada: ${newStage}`);
+    }
+
+    // WHATSAPP PERSUASIVE SCRIPT GENERATOR
+    function openWhatsAppModal(leadId) {
+      const lead = leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      activeWhatsAppLeadId = leadId;
+      document.getElementById('wa-modal-title').textContent = lead.name;
+      document.getElementById('wa-decisor-input').value = lead.decisor || '';
+      document.getElementById('wa-style-select').value = 'auto';
+      regenerateWhatsAppScript();
+      document.getElementById('whatsapp-modal').classList.remove('hidden');
+    }
+
+    function closeWhatsAppModal() {
+      document.getElementById('whatsapp-modal').classList.add('hidden');
+      activeWhatsAppLeadId = null;
+    }
+
+    /**
+     * Generates a persuasive WhatsApp outreach message based on lead category and selected style.
+     */
+    function regenerateWhatsAppScript() {
+      const lead = leads.find((l) => l.id === activeWhatsAppLeadId);
+      if (!lead) return;
+
+      const decisorInput = document.getElementById('wa-decisor-input').value.trim();
+      const firstLineGreeting = decisorInput ? `Olá, ${decisorInput}, tudo bem?` : 'Olá, tudo bem?';
+      const styleChoice = document.getElementById('wa-style-select').value;
+
+      let effectiveStyle = styleChoice;
+      if (styleChoice === 'auto') {
+        if (lead.category === 'Academia/Estúdio') effectiveStyle = 'academia-direta';
+        else if (lead.category === 'Cliente Particular') effectiveStyle = 'particular';
+        else effectiveStyle = 'empresa';
+      }
+
+      const tipEl = document.getElementById('wa-strategy-tip');
+      let script = '';
+
+      if (effectiveStyle === 'academia-direta') {
+        tipEl.textContent = 'Estratégia B2B Academias: Foco em retenção de alunos, resultado visível fora do treino e zero trabalho operacional para a recepção (sem prêmio genérico).';
+        script = `${firstLineGreeting} Sou da Marmitas Fit da Nanda 👋\n\nA gente sabe que o treino de vocês entrega tudo aí na ${lead.name}, mas muitos alunos acabam desanimando e cancelando porque não veem resultado no espelho — e quase sempre o motivo é a falta de rotina alimentar fora daqui.\n\nQuero propor uma parceria sem custo nenhum e sem trabalho extra pra vocês: eu libero uma condição VIP exclusiva para os seus alunos garantirem a alimentação da semana pronta e deixo umas marmitas de degustação para você e os professores avaliarem o padrão. Podemos falar 2 minutinhos esta semana?`;
+      } else if (effectiveStyle === 'academia-curta') {
+        tipEl.textContent = 'Versão Ultra-Curta: Ideal para primeiro contato com recepção ou número geral do estúdio.';
+        script = `Oi${decisorInput ? ', ' + decisorInput : ''}! Tudo bem? Aqui é da Marmitas Fit da Nanda 🥗\n\nQuero fechar uma parceria sem custo com a ${lead.name} para ajudar seus alunos a terem mais resultado fora do treino — aumentando a retenção de vocês sem nenhum trabalho para a recepção. Libero uma condição exclusiva pros alunos e deixo um kit de degustação para a equipe provar. Consigo falar rapidinho com você ou com o coordenador esta semana?`;
+      } else if (effectiveStyle === 'empresa') {
+        tipEl.textContent = 'Estratégia Corporativa / Saúde: Foco em praticidade no horário de almoço da equipe no bairro ' + lead.neighborhood + ' e Cestinhas Light para datas especiais.';
+        script = `${firstLineGreeting} Sou da Marmitas Fit da Nanda 🥗\n\nEstamos atendendo empresas e clínicas aqui na região (${lead.neighborhood}) com refeições leves e prontas para facilitar o almoço da equipe sem perder tempo na correria do dia a dia.\n\nAlém dos combos semanais com entrega programada aqui na ${lead.name}, também montamos Cestinhas Light personalizadas para aniversários e mimos corporativos. Posso te enviar nosso cardápio da semana para você conhecer?`;
+      } else {
+        tipEl.textContent = 'Abordagem B2C: Foco no Combo Semanal de 20 itens (R$ 229,90) para praticidade completa na semana.';
+        script = `${firstLineGreeting} Aqui é da Marmitas Fit da Nanda 🥗\n\nPara facilitar sua semana sem correria na cozinha, montamos o Combo Semanal Fit com 20 itens por R$ 229,90 (5 marmitinhas de 250g + 5 sanduíches naturais + 5 saladas de frutas + 5 saladas in natura).\n\nVocê escolhe até 2 sabores de marmitas e 2 recheios de sanduíches e recebe tudo fresquinho aqui em Blumenau. Quer ver os sabores disponíveis desta semana?`;
+      }
+
+      document.getElementById('wa-script-textarea').value = script;
+    }
+
+    /**
+     * Logs the outreach, advances stage if still a new lead, saves, and opens wa.me.
+     */
+    function executeWhatsAppLaunch() {
+      const lead = leads.find((l) => l.id === activeWhatsAppLeadId);
+      if (!lead) return;
+
+      const decisorVal = document.getElementById('wa-decisor-input').value.trim();
+      if (decisorVal) {
+        lead.decisor = decisorVal;
+      }
+
+      const finalMsg = document.getElementById('wa-script-textarea').value.trim();
+      const digitsOnly = lead.phone.replace(/\D/g, '');
+      const waPhone = digitsOnly.startsWith('55') ? digitsOnly : `55${digitsOnly}`;
+
+      lead.lastContactDate = todayISO();
+      if (lead.stage === '1. Novo Lead') {
+        lead.stage = '2. Mensagem Enviada';
+      }
+      lead.history.unshift({
+        date: todayISO(),
+        type: 'WhatsApp Enviado',
+        note: `Abordagem enviada via CRM (${finalMsg.slice(0, 65)}...)`
+      });
+
+      saveLeads();
+      renderAll();
+      closeWhatsAppModal();
+      showToast(`Mensagem registrada e status atualizado para ${lead.name}!`);
+
+      window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(finalMsg)}`, '_blank', 'noopener');
+    }
+
+    /**
+     * Copies the generated WhatsApp script to clipboard.
+     */
+    function copyWhatsAppScriptOnly() {
+      const text = document.getElementById('wa-script-textarea').value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Script copiado para a área de transferência!'));
+      } else {
+        const area = document.getElementById('wa-script-textarea');
+        area.select();
+        document.execCommand('copy');
+        showToast('Script copiado!');
+      }
+    }
+
+    // LEAD DETAIL & TRACKING MODAL
+    function openLeadDetailModal(leadId) {
+      const lead = leads.find((l) => l.id === leadId);
+      if (!lead) return;
+      activeDetailLeadId = leadId;
+
+      document.getElementById('detail-cat-badge').textContent = `${lead.category} • ${lead.neighborhood}`;
+      document.getElementById('detail-score-badge').textContent = `Score ${lead.score}/100`;
+      document.getElementById('detail-title').textContent = lead.name;
+      document.getElementById('detail-stage').value = lead.stage;
+      document.getElementById('detail-temp').value = lead.temperature;
+      document.getElementById('detail-decisor').value = lead.decisor || '';
+      document.getElementById('detail-next-date').value = lead.nextFollowup || '';
+      document.getElementById('detail-phone').value = lead.phone || '';
+      document.getElementById('detail-est-value').value = lead.estimatedMonthlyValue || 0;
+      document.getElementById('detail-address-display').textContent = `${lead.address}${lead.hours ? ' • Horário: ' + lead.hours : ''}`;
+      document.getElementById('new-log-note').value = '';
+
+      renderDetailHistory(lead);
+      document.getElementById('lead-detail-modal').classList.remove('hidden');
+    }
+
+    function closeLeadDetailModal() {
+      document.getElementById('lead-detail-modal').classList.add('hidden');
+      activeDetailLeadId = null;
+    }
+
+    /**
+     * Updates a specific metadata field on the currently open lead.
+     */
+    function updateLeadMetaField(field, value) {
+      const lead = leads.find((l) => l.id === activeDetailLeadId);
+      if (!lead) return;
+      lead[field] = value;
+      saveLeads();
+      renderAll();
+      showToast('Dados do lead atualizados.');
+    }
+
+    /**
+     * Appends a new interaction log entry and updates stage automatically when applicable.
+     */
+    function addInteractionLog() {
+      const lead = leads.find((l) => l.id === activeDetailLeadId);
+      if (!lead) return;
+      const type = document.getElementById('new-log-type').value;
+      const note = document.getElementById('new-log-note').value.trim();
+
+      if (!note) {
+        showToast('Escreva uma observação antes de salvar no histórico.', true);
+        return;
+      }
+
+      lead.lastContactDate = todayISO();
+      if (type === 'Entrega de Degustação' && (lead.stage === '1. Novo Lead' || lead.stage === '2. Mensagem Enviada')) {
+        lead.stage = '3. Degustação / Visita Agendada';
+        document.getElementById('detail-stage').value = lead.stage;
+      }
+      if (type === 'Retorno / Fechamento') {
+        lead.stage = '5. Parceria Fechada';
+        document.getElementById('detail-stage').value = lead.stage;
+      }
+
+      lead.history.unshift({
+        date: todayISO(),
+        type,
+        note
+      });
+
+      document.getElementById('new-log-note').value = '';
+      saveLeads();
+      renderDetailHistory(lead);
+      renderAll();
+      showToast('Interação registrada no histórico!');
+    }
+
+    /**
+     * Renders the chronological interaction timeline inside the lead detail modal.
+     */
+    function renderDetailHistory(lead) {
+      const listEl = document.getElementById('detail-history-list');
+      if (!lead.history || lead.history.length === 0) {
+        listEl.innerHTML = '<li class="text-xs text-slate-400">Nenhuma interação registrada ainda.</li>';
+        return;
+      }
+      listEl.innerHTML = lead.history
+        .map(
+          (item) => `
+          <li class="bg-[#faf9f6] border border-[#e5e2da] rounded-xl p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between font-bold text-[#16261d]">
+              <span class="text-[#db2777]">${item.type}</span>
+              <span class="text-slate-500">${formatDateBR(item.date)}</span>
+            </div>
+            <p class="text-slate-700 leading-relaxed">${item.note}</p>
+          </li>
+        `
+        )
+        .join('');
+    }
+
+    function openWhatsAppFromDetail() {
+      const id = activeDetailLeadId;
+      closeLeadDetailModal();
+      if (id) openWhatsAppModal(id);
+    }
+
+    /**
+     * Deletes the currently inspected lead from state and localStorage.
+     */
+    function deleteCurrentLead() {
+      if (!activeDetailLeadId) return;
+      const idx = leads.findIndex((l) => l.id === activeDetailLeadId);
+      if (idx >= 0) {
+        const removedName = leads[idx].name;
+        leads.splice(idx, 1);
+        saveLeads();
+        closeLeadDetailModal();
+        renderAll();
+        showToast(`Lead "${removedName}" removido.`);
+      }
+    }
+
+    // NEW LEAD MODAL + AUTOMATIC POTENTIAL SCORE
+    function openNewLeadModal() {
+      document.getElementById('nl-name').value = '';
+      document.getElementById('nl-phone').value = '';
+      document.getElementById('nl-address').value = '';
+      document.getElementById('nl-decisor').value = '';
+      document.getElementById('nl-category').value = 'Academia/Estúdio';
+      document.getElementById('nl-neighborhood').value = 'Ponta Aguda';
+      document.getElementById('nl-size').value = 'medio';
+      document.getElementById('nl-temp').value = 'Morno';
+      recalculateNewLeadScore();
+      document.getElementById('new-lead-modal').classList.remove('hidden');
+    }
+
+    function closeNewLeadModal() {
+      document.getElementById('new-lead-modal').classList.add('hidden');
+    }
+
+    /**
+     * Computes a 0-99 potential score and breakdown based on category, neighborhood, and size.
+     */
+    function calculateLeadScore(category, neighborhood, size) {
+      let score = 50;
+      const reasons = [];
+
+      if (category === 'Academia/Estúdio') {
+        score += 22;
+        reasons.push('Perfil academia (+22)');
+      } else if (category === 'Saúde/Clínica') {
+        score += 18;
+        reasons.push('Perfil saúde (+18)');
+      } else if (category === 'Empresa/Escritório') {
+        score += 15;
+        reasons.push('Perfil corporativo (+15)');
+      } else {
+        score += 10;
+        reasons.push('Cliente direto (+10)');
+      }
+
+      if (neighborhood === 'Ponta Aguda' || neighborhood === 'Rua Itajaí / Vorstadt') {
+        score += 15;
+        reasons.push('Rota prioritária (+15)');
+      } else {
+        score += 5;
+      }
+
+      if (size === 'grande') {
+        score += 12;
+        reasons.push('Grande porte (+12)');
+      } else if (size === 'medio') {
+        score += 7;
+        reasons.push('Porte médio (+7)');
+      }
+
+      return {
+        score: Math.min(99, score),
+        reason: reasons.join(' • ')
+      };
+    }
+
+    function recalculateNewLeadScore() {
+      const cat = document.getElementById('nl-category').value;
+      const neigh = document.getElementById('nl-neighborhood').value;
+      const size = document.getElementById('nl-size').value;
+      const res = calculateLeadScore(cat, neigh, size);
+      document.getElementById('nl-score-val').textContent = res.score;
+      document.getElementById('nl-score-reason').textContent = res.reason;
+    }
+
+    /**
+     * Creates and saves a new lead from the New Lead modal form.
+     */
+    function submitNewLead(e) {
+      e.preventDefault();
+      const name = document.getElementById('nl-name').value.trim();
+      const category = document.getElementById('nl-category').value;
+      const neighborhood = document.getElementById('nl-neighborhood').value;
+      const phone = document.getElementById('nl-phone').value.trim();
+      const size = document.getElementById('nl-size').value;
+      const address = document.getElementById('nl-address').value.trim() || `${neighborhood}, Blumenau - SC`;
+      const decisor = document.getElementById('nl-decisor').value.trim();
+      const temperature = document.getElementById('nl-temp').value;
+
+      const scoreData = calculateLeadScore(category, neighborhood, size);
+      const estValue =
+        category === 'Cliente Particular'
+          ? COMBO_UNIT_PRICE
+          : size === 'grande'
+            ? COMBO_UNIT_PRICE * 5
+            : size === 'medio'
+              ? COMBO_UNIT_PRICE * 3
+              : COMBO_UNIT_PRICE * 2;
+
+      const routeGroup =
+        neighborhood === 'Ponta Aguda'
+          ? 'ponta-aguda-express'
+          : neighborhood === 'Rua Itajaí / Vorstadt'
+            ? 'rua-itajai'
+            : 'outros';
+
+      const newLead = {
+        id: 'lead-' + Date.now(),
+        name,
+        category,
+        neighborhood,
+        address,
+        phone,
+        hours: 'Comercial',
+        decisor,
+        stage: '1. Novo Lead',
+        temperature,
+        score: scoreData.score,
+        estimatedMonthlyValue: Number(estValue.toFixed(2)),
+        routeGroup,
+        visitedToday: false,
+        lastContactDate: todayISO(),
+        nextFollowup: todayISO(),
+        history: [
+          {
+            date: todayISO(),
+            type: 'Cadastro no CRM',
+            note: `Lead adicionado manualmente. ${scoreData.reason}.`
+          }
+        ]
+      };
+
+      leads.unshift(newLead);
+      saveLeads();
+      closeNewLeadModal();
+      renderAll();
+      showToast(`Lead "${name}" cadastrado com Score ${scoreData.score}/100!`);
+    }
+
+    // EXPORT / IMPORT / BACKUP
+    function toggleDataMenu() {
+      document.getElementById('data-menu').classList.toggle('hidden');
+    }
+
+    function exportJSON() {
+      const dataStr = JSON.stringify(leads, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `crm-marmitas-fit-nanda-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado com sucesso!');
+    }
+
+    function exportCSV() {
+      const headers = ['Nome', 'Categoria', 'Bairro', 'Endereco', 'Telefone', 'Decisor', 'Etapa', 'Temperatura', 'Score', 'Receita_Mensal_Estimada', 'Ultimo_Contato', 'Proximo_Retorno'];
+      const rows = leads.map((l) => [
+        `"${(l.name || '').replace(/"/g, '""')}"`,
+        `"${l.category}"`,
+        `"${l.neighborhood}"`,
+        `"${(l.address || '').replace(/"/g, '""')}"`,
+        `"${l.phone}"`,
+        `"${(l.decisor || '').replace(/"/g, '""')}"`,
+        `"${l.stage}"`,
+        `"${l.temperature}"`,
+        l.score,
+        l.estimatedMonthlyValue,
+        l.lastContactDate || '',
+        l.nextFollowup || ''
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `prospeccao-marmitas-fit-nanda-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada com sucesso!');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported) && imported.length > 0) {
+            leads = imported;
+            saveLeads();
+            renderAll();
+            showToast(`${imported.length} leads importados com sucesso!`);
+          } else {
+            showToast('Arquivo JSON inválido ou vazio.', true);
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetToSeedData() {
+      leads = JSON.parse(JSON.stringify(INITIAL_LEADS));
+      saveLeads();
+      renderAll();
+      showToast('Base original com os 15 leads de Blumenau restaurada!');
+    }
+
+    /**
+     * Refreshes KPIs and renders the active workspace view.
+     */
+    function renderAll() {
+      updateKPIs();
+      if (currentView === 'kanban') renderKanban();
+      if (currentView === 'list') renderListView();
+      if (currentView === 'route') renderRouteView();
+    }
+
+    // Initialize application
+    loadLeads();
+    renderAll();
+  </script>
+</body>
+</html>
+```

@@ -1,10 +1,21 @@
 ```html
+<!-- ... existing code ... -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Menu Inteligente — Marmitas Fit da Nanda</title>
+  <!-- PWA & Mobile App Meta Tags (Android / iOS / GitHub Pages ready) -->
+  <meta name="theme-color" content="#16261d" />
+  <meta name="description" content="Menu Inteligente, pedidos personalizados, pacotes corporativos e gestão — Marmitas Fit da Nanda (Blumenau/SC)." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Marmitas Nanda" />
+  <link rel="manifest" id="pwa-manifest-link" />
+  <link rel="apple-touch-icon" id="pwa-apple-icon" />
+  <link rel="icon" type="image/svg+xml" id="pwa-favicon" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,10 +56,13 @@
       font-family: 'DM Sans', sans-serif;
       background-color: var(--brand-bg);
       color: var(--brand-dark);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      -webkit-tap-highlight-color: transparent;
     }
     .theme-header {
       background-color: var(--brand-dark) !important;
       border-bottom-color: var(--brand-accent) !important;
+      padding-top: env(safe-area-inset-top, 0px);
     }
     .theme-dark-box {
       background-color: var(--brand-dark) !important;
@@ -64,6 +78,12 @@
     }
     .theme-primary-text {
       color: var(--brand-primary) !important;
+    }
+    .touch-target {
+      min-height: 44px;
+    }
+    .safe-bottom-bar {
+      padding-bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
@@ -83,7 +103,7 @@
   <!-- Non-blocking Toast Banner -->
   <div
     id="toast-banner"
-    class="fixed bottom-5 right-5 z-[70] hidden max-w-sm bg-[#16261d] text-white border-l-4 border-[#db2777] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm"
+    class="fixed bottom-20 sm:bottom-5 right-4 left-4 sm:left-auto z-[70] hidden sm:max-w-sm bg-[#16261d] text-white border-l-4 border-[#db2777] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm"
     role="status"
     aria-live="polite"
   >
@@ -93,710 +113,165 @@
 
   <!-- Top Navigation Header -->
   <header class="theme-header bg-[#16261d] text-white border-b-4 border-[#db2777] sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3">
-        <div class="theme-accent-bg w-11 h-11 rounded-2xl bg-[#db2777] flex items-center justify-center text-white font-extrabold text-xl shadow-sm shrink-0">
+        <div class="theme-accent-bg w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#db2777] flex items-center justify-center text-white font-extrabold text-lg sm:text-xl shadow-sm shrink-0">
           <i class="fa-solid fa-seedling"></i>
         </div>
         <div>
-          <span id="header-brand-subtitle" class="text-[11px] font-bold uppercase tracking-widest text-emerald-300 block">
+          <span id="header-brand-subtitle" class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-emerald-300 block">
             Blumenau/SC • Cozinha artesanal &amp; fit
           </span>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
-            <span id="header-brand-name">Marmitas Fit da Nanda</span> <span class="text-pink-300 font-semibold text-sm sm:text-base">| Menu Inteligente</span>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">
+            <span id="header-brand-name">Marmitas Fit da Nanda</span> <span class="text-pink-300 font-semibold text-xs sm:text-base">| App</span>
           </h1>
         </div>
       </div>
 
-      <!-- Session & Cart Controls -->
-      <div id="header-session-bar" class="flex flex-wrap items-center gap-2"></div>
+      <!-- Session, PWA Install & Cart Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          id="btn-pwa-install-header"
+          onclick="triggerPWAInstall()"
+          class="touch-target inline-flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-[#16261d] font-extrabold text-xs px-3 py-2 rounded-xl shadow-xs transition cursor-pointer"
+        >
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Instalar App</span>
+        </button>
+
+        <span
+          id="badge-pwa-installed"
+          class="hidden items-center gap-1.5 bg-white/10 text-emerald-300 font-bold text-[11px] px-2.5 py-1.5 rounded-xl"
+        >
+          <i class="fa-solid fa-circle-check"></i>
+          <span>App Instalado</span>
+        </span>
+
+        <div id="header-session-bar" class="flex flex-wrap items-center gap-2"></div>
+      </div>
     </div>
   </header>
 
-  <!-- AUTHENTICATION SCREEN (Shown when not logged in) -->
-  <section id="auth-screen" class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
-    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <!-- Left Brand & Access Guide -->
-      <div class="lg:col-span-5 bg-[#16261d] text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xl border border-[#16261d]">
-        <div class="space-y-4">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-white/10 text-emerald-300 px-3 py-1 rounded-full">
-            <i class="fa-solid fa-shield-halved"></i> Acesso Seguro por E-mail e Senha
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">
-            Peça sua marmita, monte seu prato e gerencie encomendas.
-          </h2>
-          <p class="text-sm text-emerald-100/85 leading-relaxed">
-            Entre com seu e-mail e senha ou crie sua senha a partir de um e-mail cadastrado. O <strong>Modo Cliente</strong> foca no cardápio, ingredientes, entrega e pagamento; o <strong>Modo Administrador</strong> libera o controle total.
-          </p>
-
-          <div class="space-y-2.5 pt-2 text-xs">
-            <div class="bg-white/10 rounded-2xl p-3 flex items-start gap-2.5">
-              <i class="fa-solid fa-utensils text-pink-300 mt-0.5"></i>
-              <div>
-                <strong class="block text-white">Modo Cliente</strong>
-                <span class="text-emerald-100/80">Cardápio completo, adicionar/retirar ingredientes, entrega em Blumenau, PIX/Cartão/Dinheiro e envio via WhatsApp.</span>
-              </div>
-            </div>
-            <div class="bg-white/10 rounded-2xl p-3 flex items-start gap-2.5">
-              <i class="fa-solid fa-sliders text-emerald-300 mt-0.5"></i>
-              <div>
-                <strong class="block text-white">Modo Administrador</strong>
-                <span class="text-emerald-100/80">Gestão de pedidos, cardápio, ingredientes, taxas de entrega/PIX e autorização de e-mails e senhas.</span>
-              </div>
-            </div>
-          </div>
+  <!-- Smart Mobile Install Banner (Dismissible, adapts to Android/iOS) -->
+  <div
+    id="mobile-install-banner"
+    class="bg-gradient-to-r from-[#16261d] via-[#1f3629] to-[#16261d] text-white border-b border-emerald-800/60 px-4 py-2.5"
+  >
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-[#db2777] flex items-center justify-center shrink-0 text-sm">
+          <i class="fa-solid fa-download"></i>
         </div>
-
-        <!-- Quick Demo Fill Helpers -->
-        <div class="mt-6 pt-4 border-t border-white/15 space-y-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-pink-300 block">
-            Preenchimento rápido de demonstração:
-          </span>
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick="fillDemoCredentials('cliente')"
-              class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-left text-xs font-bold transition cursor-pointer"
-            >
-              <i class="fa-solid fa-user text-pink-300 mr-1"></i> Demo Cliente
-            </button>
-            <button
-              type="button"
-              onclick="fillDemoCredentials('admin')"
-              class="px-3 py-2 rounded-xl bg-[#15803d] hover:bg-[#166534] text-left text-xs font-bold transition cursor-pointer"
-            >
-              <i class="fa-solid fa-user-shield text-emerald-200 mr-1"></i> Demo Admin
-            </button>
-          </div>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold truncate">Instale o App Marmitas Fit da Nanda no seu celular</p>
+          <p id="mobile-install-subtext" class="text-[11px] text-emerald-200 truncate">
+            Acesso rápido na tela inicial para pedir marmitas e acompanhar encomendas.
+          </p>
         </div>
       </div>
-
-      <!-- Right Auth Tabs: Login vs Criar Senha com E-mail Cadastrado -->
-      <div class="lg:col-span-7 bg-white border border-[#e5e2da] rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between">
-        <div>
-          <!-- Mode Switcher -->
-          <div class="inline-flex bg-[#f3f1ec] p-1 rounded-2xl mb-6 w-full sm:w-auto">
-            <button
-              type="button"
-              id="auth-tab-login"
-              onclick="switchAuthTab('login')"
-              class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#16261d] text-white transition cursor-pointer"
-            >
-              <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Entrar
-            </button>
-            <button
-              type="button"
-              id="auth-tab-register"
-              onclick="switchAuthTab('register')"
-              class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#16261d] hover:bg-white/60 transition cursor-pointer"
-            >
-              <i class="fa-solid fa-key mr-1.5"></i> Criar Senha / Cadastrar
-            </button>
-          </div>
-
-          <!-- FORM 1: LOGIN -->
-          <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
-            <div>
-              <h3 class="text-xl font-extrabold text-[#16261d]">Acessar sua conta</h3>
-              <p class="text-xs sm:text-sm text-slate-500">Informe o e-mail e a senha cadastrados.</p>
-            </div>
-
-            <div>
-              <label for="login-email" class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail *</label>
-              <input
-                type="email"
-                id="login-email"
-                required
-                placeholder="ex.: cliente@marmitasnanda.com.br"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-              />
-            </div>
-
-            <div>
-              <label for="login-password" class="block text-xs font-bold uppercase text-slate-600 mb-1">Senha *</label>
-              <input
-                type="password"
-                id="login-password"
-                required
-                placeholder="Digite sua senha"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-              />
-            </div>
-
-            <div id="auth-error-msg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
-
-            <button
-              type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
-            >
-              <i class="fa-solid fa-lock-open"></i>
-              <span>Entrar no Menu Inteligente</span>
-            </button>
-          </form>
-
-          <!-- FORM 2: CREATE PASSWORD VIA REGISTERED EMAIL (OR NEW CLIENT ACCOUNT) -->
-          <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4">
-            <div>
-              <h3 class="text-xl font-extrabold text-[#16261d]">Criar senha através de e-mail cadastrado</h3>
-              <p class="text-xs sm:text-sm text-slate-500">
-                Se seu e-mail já foi autorizado ou cadastrado pela administração (Cliente ou Admin), defina sua senha aqui. Novos clientes também podem criar acesso direto.
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="sm:col-span-2">
-                <label for="reg-email" class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail *</label>
-                <input
-                  type="email"
-                  id="reg-email"
-                  required
-                  placeholder="seu@email.com"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-                />
-              </div>
-
-              <div>
-                <label for="reg-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Seu Nome *</label>
-                <input
-                  type="text"
-                  id="reg-name"
-                  required
-                  placeholder="Ex.: Mariana Souza"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-                />
-              </div>
-
-              <div>
-                <label for="reg-phone" class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp</label>
-                <input
-                  type="text"
-                  id="reg-phone"
-                  placeholder="(47) 99999-9999"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-                />
-              </div>
-
-              <div>
-                <label for="reg-password" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nova Senha (mín. 4 caracteres) *</label>
-                <input
-                  type="password"
-                  id="reg-password"
-                  required
-                  minlength="4"
-                  placeholder="Crie uma senha"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-                />
-              </div>
-
-              <div>
-                <label for="reg-password-confirm" class="block text-xs font-bold uppercase text-slate-600 mb-1">Confirmar Senha *</label>
-                <input
-                  type="password"
-                  id="reg-password-confirm"
-                  required
-                  minlength="4"
-                  placeholder="Repita a senha"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-                />
-              </div>
-            </div>
-
-            <div id="reg-feedback-msg" class="hidden text-xs font-bold rounded-xl px-3.5 py-2.5"></div>
-
-            <button
-              type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
-            >
-              <i class="fa-solid fa-check-circle"></i>
-              <span>Salvar Senha e Entrar</span>
-            </button>
-          </form>
-        </div>
-
-        <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-          <span>Contas demo: <strong>cliente@marmitasnanda.com.br</strong> / <strong>fit123</strong></span>
-          <span>Admin demo: <strong>nanda@marmitasnanda.com.br</strong> / <strong>admin123</strong></span>
-        </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onclick="triggerPWAInstall()"
+          class="px-3 py-1.5 rounded-xl bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-xs cursor-pointer transition"
+        >
+          Instalar
+        </button>
+        <button
+          type="button"
+          onclick="dismissMobileInstallBanner()"
+          aria-label="Fechar aviso de instalação"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 flex items-center justify-center text-xs cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
     </div>
-  </section>
-
-  <!-- MAIN APPLICATION SHELL (Shown when authenticated) -->
-  <main id="app-main" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Role Navigation Bar -->
-    <section class="bg-white border border-[#e5e2da] rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div id="role-nav-tabs" class="flex flex-wrap items-center gap-1.5"></div>
-      <div id="role-context-badge" class="text-xs font-bold text-slate-600 flex items-center gap-2"></div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- CLIENT VIEW: MENU INTELIGENTE, INGREDIENTES, ENTREGA & PAGAMENTO      -->
-    <!-- ===================================================================== -->
-    <section id="client-menu-section" class="hidden space-y-6">
-      <!-- Dynamic Promo / Announcement Banner configured by Admin -->
-      <div
-        id="client-promo-banner"
-        class="hidden theme-dark-box bg-[#16261d] text-white rounded-2xl px-4 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2 border-l-4 border-[#db2777]"
-      >
-        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
-          <i class="fa-solid fa-bullhorn text-pink-300"></i>
-          <span id="client-promo-banner-text" class="font-bold"></span>
-        </div>
-        <span class="text-[11px] font-extrabold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full text-emerald-200">
-          Destaque da Semana
-        </span>
-      </div>
-
-      <!-- Corporate Packages Vitrine (Shown if Admin publishes active B2B packages) -->
-      <div id="client-corporate-showcase" class="hidden bg-white border border-[#e5e2da] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-          <div>
-            <span class="theme-accent-text text-[11px] font-extrabold uppercase tracking-wider text-[#db2777]">
-              Planos Recorrentes &amp; Parcerias
-            </span>
-            <h3 class="text-base sm:text-lg font-extrabold text-[#16261d]">
-              Pacotes para Empresas, Clínicas &amp; Academias
-            </h3>
-          </div>
-          <span class="text-xs font-bold text-slate-500">Peça direto no carrinho com condição especial</span>
-        </div>
-        <div id="client-corporate-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-      </div>
-
-      <!-- Category Pills & Search -->
-      <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-[#db2777]">
-              Cardápio Personalizável • Marmitas Fit da Nanda
-            </span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-[#16261d]">
-              Monte seu Pedido do Jeito que Você Gosta
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-600">
-              *Sanduíches naturais acompanham alface e tomate em rodelas. Clique em <strong>Personalizar</strong> para adicionar ou retirar ingredientes.
-            </p>
-          </div>
-          <div class="relative w-full lg:w-72">
-            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input
-              type="text"
-              id="client-menu-search"
-              placeholder="Buscar prato, bolo, sanduíche..."
-              oninput="renderClientMenu()"
-              class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#e5e2da] text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-            />
-          </div>
-        </div>
-
-        <div id="client-category-pills" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100"></div>
-      </div>
-
-      <!-- Menu Grid + Cart / Delivery / Payment Column -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Menu Items (7 cols) -->
-        <div id="client-menu-items-grid" class="lg:col-span-7 space-y-6"></div>
-
-        <!-- Cart, Delivery & Payment Checkout Panel (5 cols) -->
-        <aside id="client-checkout-panel" class="lg:col-span-5 bg-white border-2 border-[#16261d] rounded-3xl p-5 sm:p-6 shadow-lg space-y-5 lg:sticky lg:top-24">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#db2777]">
-                Seu Pedido
-              </span>
-              <h3 class="text-lg font-extrabold text-[#16261d]">
-                Carrinho, Entrega &amp; Pagamento
-              </h3>
-            </div>
-            <button
-              type="button"
-              onclick="clearCart()"
-              class="text-xs font-bold text-slate-500 hover:text-rose-600 cursor-pointer"
-            >
-              Limpar tudo
-            </button>
-          </div>
-
-          <!-- Cart Items List -->
-          <div id="cart-items-container" class="space-y-2.5 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
-
-          <!-- Delivery Mode Selection -->
-          <div class="space-y-2.5 bg-[#faf9f6] p-3.5 rounded-2xl border border-[#e5e2da]">
-            <label class="block text-xs font-extrabold uppercase text-[#16261d]">
-              1. Forma de Recebimento
-            </label>
-            <div id="delivery-mode-options" class="grid grid-cols-2 gap-2"></div>
-
-            <div id="delivery-address-box" class="space-y-2 pt-2">
-              <div>
-                <label for="checkout-neighborhood" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Bairro / Região em Blumenau
-                </label>
-                <select
-                  id="checkout-neighborhood"
-                  onchange="updateCheckoutTotals()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-white"
-                ></select>
-              </div>
-              <div>
-                <label for="checkout-address" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Endereço Completo (Rua, Número, Compl.)
-                </label>
-                <input
-                  type="text"
-                  id="checkout-address"
-                  placeholder="Ex.: Av. Brasil, 311 - Apto 202"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Payment Method Selection -->
-          <div class="space-y-2.5 bg-[#faf9f6] p-3.5 rounded-2xl border border-[#e5e2da]">
-            <label class="block text-xs font-extrabold uppercase text-[#16261d]">
-              2. Forma de Pagamento
-            </label>
-            <div id="payment-method-options" class="grid grid-cols-3 gap-2"></div>
-
-            <div id="payment-details-box" class="pt-2 text-xs"></div>
-          </div>
-
-          <!-- Order Summary & Totals -->
-          <div class="bg-[#16261d] text-white rounded-2xl p-4 space-y-1.5">
-            <div class="flex items-center justify-between text-xs text-emerald-200">
-              <span>Subtotal dos itens</span>
-              <span id="summary-subtotal">R$ 0,00</span>
-            </div>
-            <div class="flex items-center justify-between text-xs text-emerald-200">
-              <span>Taxa de entrega</span>
-              <span id="summary-delivery-fee">R$ 0,00</span>
-            </div>
-            <div class="flex items-center justify-between text-base sm:text-lg font-extrabold text-white pt-1.5 border-t border-white/15">
-              <span>Total do Pedido</span>
-              <span id="summary-total">R$ 0,00</span>
-            </div>
-            <p id="summary-min-order-warning" class="hidden text-[11px] font-bold text-amber-300 pt-1"></p>
-          </div>
-
-          <!-- Submit Order CTA -->
-          <div class="space-y-2">
-            <button
-              type="button"
-              onclick="submitClientOrder(true)"
-              class="w-full py-3.5 px-4 rounded-2xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2"
-            >
-              <i class="fa-brands fa-whatsapp text-lg"></i>
-              <span>Finalizar Pedido &amp; Enviar no WhatsApp</span>
-            </button>
-            <button
-              type="button"
-              onclick="submitClientOrder(false)"
-              class="w-full py-2.5 px-4 rounded-2xl bg-pink-50 hover:bg-pink-100 text-[#db2777] border border-pink-200 font-bold text-xs transition cursor-pointer"
-            >
-              Registrar Pedido no Histórico Local
-            </button>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- CLIENT VIEW: MY ORDERS HISTORY -->
-    <section id="client-orders-section" class="hidden space-y-4">
-      <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-[#db2777]">Meus Pedidos</span>
-        <h2 class="text-xl font-extrabold text-[#16261d]">Histórico de Encomendas</h2>
-        <p class="text-xs sm:text-sm text-slate-600">Acompanhe seus pedidos registrados e reenvie o resumo quando precisar.</p>
-      </div>
-      <div id="client-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- CLIENT VIEW: SUGESTÕES E AGRADECIMENTOS -->
-    <section id="client-feedback-section" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Submit Suggestion or Appreciation Form (5 cols) -->
-        <form onsubmit="submitClientFeedback(event)" class="lg:col-span-5 bg-white border border-[#e5e2da] rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <span class="theme-accent-text text-xs font-extrabold uppercase tracking-wider text-[#db2777]">
-              Voz do Cliente • Cozinha com Propósito
-            </span>
-            <h2 class="text-xl font-extrabold text-[#16261d]">Sugestões &amp; Agradecimentos</h2>
-            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Deixe seu elogio, conte o que achou das marmitas ou sugira novos sabores e melhorias.
-            </p>
-          </div>
-
-          <div>
-            <label for="fb-type" class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipo de Mensagem *</label>
-            <select
-              id="fb-type"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-            >
-              <option value="Agradecimento / Elogio">💖 Agradecimento / Elogio</option>
-              <option value="Sugestão de Prato ou Sabor">🥗 Sugestão de Prato ou Sabor</option>
-              <option value="Sugestão de Melhoria">💡 Sugestão de Melhoria</option>
-            </select>
-          </div>
-
-          <div>
-            <span class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Sua Avaliação</span>
-            <div id="fb-rating-stars" class="flex items-center gap-1.5">
-              <button type="button" onclick="setFeedbackRating(1)" data-star="1" class="fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition"><i class="fa-solid fa-star"></i></button>
-              <button type="button" onclick="setFeedbackRating(2)" data-star="2" class="fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition"><i class="fa-solid fa-star"></i></button>
-              <button type="button" onclick="setFeedbackRating(3)" data-star="3" class="fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition"><i class="fa-solid fa-star"></i></button>
-              <button type="button" onclick="setFeedbackRating(4)" data-star="4" class="fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition"><i class="fa-solid fa-star"></i></button>
-              <button type="button" onclick="setFeedbackRating(5)" data-star="5" class="fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition"><i class="fa-solid fa-star"></i></button>
-              <span id="fb-rating-label" class="text-xs font-extrabold text-amber-700 ml-2">5/5 Excelente!</span>
-            </div>
-          </div>
-
-          <div>
-            <label for="fb-message" class="block text-xs font-bold uppercase text-slate-600 mb-1">Sua Mensagem ou Depoimento *</label>
-            <textarea
-              id="fb-message"
-              rows="4"
-              required
-              placeholder="Ex.: Amei a Marmita Fit de frango e o sanduíche natural! Gostaria de sugerir opção com patinho moído e purê de cabotiá..."
-              class="w-full p-3.5 rounded-xl border border-slate-300 text-sm bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-            ></textarea>
-          </div>
-
-          <button
-            type="submit"
-            class="theme-accent-bg w-full py-3 px-4 rounded-2xl bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
-          >
-            <i class="fa-solid fa-paper-plane"></i>
-            <span>Enviar Mensagem para a Nanda</span>
-          </button>
-        </form>
-
-        <!-- My Messages + Public Wall (7 cols) -->
-        <div class="lg:col-span-7 space-y-5">
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div>
-                <span class="theme-primary-text text-[11px] font-extrabold uppercase tracking-wider text-[#15803d]">Acompanhamento</span>
-                <h3 class="text-lg font-extrabold text-[#16261d]">Minhas Mensagens Enviadas</h3>
-              </div>
-              <span id="client-my-fb-count" class="text-xs font-bold text-slate-500">0 enviadas</span>
-            </div>
-            <div id="client-my-feedbacks-list" class="space-y-2.5"></div>
-          </div>
-
-          <div id="client-public-wall-card" class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <div>
-                <span class="theme-accent-text text-[11px] font-extrabold uppercase tracking-wider text-[#db2777]">Comunidade Blumenau</span>
-                <h3 class="text-lg font-extrabold text-[#16261d]">Mural de Agradecimentos &amp; Depoimentos</h3>
-              </div>
-              <i class="fa-solid fa-heart text-[#db2777]"></i>
-            </div>
-            <div id="client-public-wall-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- ADMINISTRATOR VIEW: FULL MANAGEMENT PANEL                            -->
-    <!-- ===================================================================== -->
-    <section id="admin-section" class="hidden space-y-6">
-      <!-- Admin KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-500 block">Pedidos Recebidos</span>
-          <span id="admin-kpi-orders" class="text-2xl sm:text-3xl font-extrabold text-[#16261d]">0</span>
-        </div>
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-500 block">Faturamento Bruto</span>
-          <span id="admin-kpi-revenue" class="text-2xl sm:text-3xl font-extrabold text-[#15803d]">R$ 0,00</span>
-        </div>
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-500 block">Pacotes B2B / Itens</span>
-          <span id="admin-kpi-items" class="text-2xl sm:text-3xl font-extrabold text-[#db2777]">0</span>
-        </div>
-        <div class="theme-dark-box bg-[#16261d] text-white border border-[#16261d] rounded-2xl p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-emerald-300 block">Feedbacks / Contas</span>
-          <span id="admin-kpi-users" class="text-2xl sm:text-3xl font-extrabold text-white">0</span>
-        </div>
-      </div>
-
-      <!-- Admin Sub-Tabs -->
-      <div class="bg-white border border-[#e5e2da] rounded-2xl p-2 flex flex-wrap gap-1.5 shadow-sm">
-        <button
-          type="button"
-          id="admin-tab-orders"
-          onclick="switchAdminTab('orders')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#15803d] text-white cursor-pointer transition"
-        >
-          <i class="fa-solid fa-clipboard-list mr-1"></i> Pedidos
-        </button>
-        <button
-          type="button"
-          id="admin-tab-corporate"
-          onclick="switchAdminTab('corporate')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-building mr-1 text-[#db2777]"></i> Pacotes Empresas
-        </button>
-        <button
-          type="button"
-          id="admin-tab-menu"
-          onclick="switchAdminTab('menu')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-bowl-food mr-1"></i> Cardápio &amp; Ingredientes
-        </button>
-        <button
-          type="button"
-          id="admin-tab-marketing"
-          onclick="switchAdminTab('marketing')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-brands fa-whatsapp mr-1 text-[#15803d]"></i> Propostas &amp; Propagandas
-        </button>
-        <button
-          type="button"
-          id="admin-tab-layout"
-          onclick="switchAdminTab('layout')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-palette mr-1"></i> Mudar Layout
-        </button>
-        <button
-          type="button"
-          id="admin-tab-feedbacks"
-          onclick="switchAdminTab('feedbacks')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-comments mr-1"></i> Mural &amp; Feedbacks
-        </button>
-        <button
-          type="button"
-          id="admin-tab-settings"
-          onclick="switchAdminTab('settings')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-truck mr-1"></i> Entrega &amp; Pagamento
-        </button>
-        <button
-          type="button"
-          id="admin-tab-users"
-          onclick="switchAdminTab('users')"
-          class="admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition"
-        >
-          <i class="fa-solid fa-users-gear mr-1"></i> Acessos &amp; E-mails
-        </button>
-      </div>
-
-      <!-- ADMIN TAB 1: ORDERS MANAGEMENT -->
-      <div id="admin-panel-orders" class="space-y-4">
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-extrabold text-[#16261d]">Gestão de Pedidos</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Atualize o status do preparo e entrega, conferindo ingredientes adicionados ou removidos.</p>
-          </div>
-          <select
-            id="admin-order-status-filter"
-            onchange="renderAdminOrders()"
-            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-[#faf9f6]"
-          >
-            <option value="ALL">Todos os Status</option>
-            <option value="Novo">Novo</option>
-            <option value="Em Preparo">Em Preparo</option>
-            <option value="Saiu para Entrega">Saiu para Entrega</option>
-            <option value="Concluído">Concluído</option>
-            <option value="Cancelado">Cancelado</option>
-          </select>
-        </div>
-        <div id="admin-orders-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-      </div>
-
+  </div>
+<!-- ... existing code ... -->
       <!-- ADMIN TAB 2: MENU ITEMS & INGREDIENTS MANAGER -->
       <div id="admin-panel-menu" class="hidden space-y-6">
-      <!-- ADMIN TAB: PACOTES PARA EMPRESAS & ACADEMIAS -->
-      <div id="admin-panel-corporate" class="hidden space-y-6">
-        <form id="admin-corp-form" onsubmit="saveCorporatePackage(event)" class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
+        <form id="admin-dish-form" onsubmit="saveAdminDish(event)" class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Gestão B2B • Blumenau</span>
-              <h3 id="corp-form-title" class="text-lg font-extrabold text-[#16261d]">Criar / Editar Pacote para Empresas &amp; Academias</h3>
+              <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Cardápio Oficial</span>
+              <h3 id="admin-dish-form-title" class="text-lg font-extrabold text-[#16261d]">Adicionar Novo Item ao Menu</h3>
             </div>
             <button
               type="button"
-              onclick="resetCorporatePackageForm()"
+              onclick="resetAdminDishForm()"
               class="text-xs font-bold text-slate-500 hover:text-[#16261d] cursor-pointer"
             >
               Limpar formulário
             </button>
           </div>
 
-          <input type="hidden" id="corp-edit-id" />
+          <input type="hidden" id="dish-edit-id" />
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="sm:col-span-2">
-              <label for="corp-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Pacote Empresarial *</label>
+              <label for="dish-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Prato / Produto *</label>
               <input
                 type="text"
-                id="corp-name"
+                id="dish-name"
                 required
-                placeholder="Ex.: Pacote Equipe 10 Marmitas Fit Semanais"
+                placeholder="Ex.: Marmita Fit 250g — Frango & Batata-doce"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
 
             <div>
-              <label for="corp-target" class="block text-xs font-bold uppercase text-slate-600 mb-1">Público-Alvo *</label>
-              <select id="corp-target" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="Empresas & Escritórios">Empresas &amp; Escritórios</option>
-                <option value="Academias & Estúdios">Academias &amp; Estúdios</option>
-                <option value="Clínicas & Saúde">Clínicas &amp; Saúde</option>
-                <option value="Eventos & Coffee Break">Eventos &amp; Coffee Break</option>
+              <label for="dish-category" class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+              <select id="dish-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Marmitas & Caldos">Marmitas &amp; Caldos</option>
+                <option value="Salgados 4L">Salgados 4L</option>
+                <option value="Doces">Doces</option>
+                <option value="Saladas">Saladas</option>
+                <option value="Sanduíches">Sanduíches</option>
               </select>
             </div>
 
             <div>
-              <label for="corp-price" class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor do Pacote (R$) *</label>
+              <label for="dish-price" class="block text-xs font-bold uppercase text-slate-600 mb-1">Preço (R$) *</label>
               <input
                 type="number"
                 step="0.10"
                 min="0"
-                id="corp-price"
+                id="dish-price"
                 required
-                placeholder="229.90"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-              />
-            </div>
-
-            <div>
-              <label for="corp-qty-label" class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantidade / Volume *</label>
-              <input
-                type="text"
-                id="corp-qty-label"
-                required
-                placeholder="Ex.: 20 itens ou 10 marmitas 250g"
+                placeholder="15.50"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
 
             <div class="sm:col-span-2">
-              <label for="corp-benefits" class="block text-xs font-bold uppercase text-slate-600 mb-1">Itens Inclusos &amp; Benefícios B2B *</label>
+              <label for="dish-subtitle" class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição / Tamanho</label>
               <input
                 type="text"
-                id="corp-benefits"
-                required
-                placeholder="Ex.: Entrega programada na empresa + 2 sabores à escolha + degustação grátis"
+                id="dish-subtitle"
+                placeholder="Ex.: Porção 250g • Consulte sabores da semana"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              />
+            </div>
+
+            <div>
+              <label for="dish-removable" class="block text-xs font-bold uppercase text-slate-600 mb-1">Ingredientes Retiráveis (vírgula)</label>
+              <input
+                type="text"
+                id="dish-removable"
+                placeholder="Cebola, Alho, Tomate, Tempero verde"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
 
             <div class="flex flex-col justify-center gap-2 pt-2">
               <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                <input type="checkbox" id="corp-active" checked class="rounded text-[#15803d]" />
-                <span>Pacote Ativo</span>
+                <input type="checkbox" id="dish-available" checked class="rounded text-[#15803d]" />
+                <span>Disponível no Menu</span>
               </label>
               <label class="inline-flex items-center gap-2 text-xs font-bold text-[#db2777] cursor-pointer">
-                <input type="checkbox" id="corp-show-client" checked class="rounded text-[#db2777]" />
-                <span>Exibir na vitrine do Cliente</span>
+                <input type="checkbox" id="dish-highlight" class="rounded text-[#db2777]" />
+                <span>Destacar como Popular</span>
               </label>
             </div>
           </div>
@@ -806,498 +281,148 @@
               type="submit"
               class="px-5 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm cursor-pointer transition"
             >
-              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Salvar Pacote Empresarial
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Salvar Item no Cardápio
             </button>
           </div>
         </form>
 
-        <div id="admin-corporate-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- ADMIN TAB: PROPOSTAS & PROPAGANDAS COM WHATSAPP -->
-      <div id="admin-panel-marketing" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Builder Form (6 cols) -->
-          <div class="lg:col-span-6 bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <span class="text-[11px] font-extrabold uppercase text-[#15803d]">Marketing &amp; Vendas Diretas</span>
-              <h3 class="text-lg font-extrabold text-[#16261d]">Criar Proposta Comercial ou Propaganda</h3>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="mkt-mode" class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipo de Material</label>
-                <select
-                  id="mkt-mode"
-                  onchange="generateMarketingMessage()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-[#faf9f6]"
-                >
-                  <option value="proposta-empresa">🏢 Proposta para Empresa / Escritório</option>
-                  <option value="proposta-academia">🏋️ Proposta Parceria Academia / Estúdio</option>
-                  <option value="propaganda-semanal">🥗 Propaganda: Cardápio &amp; Combo Semanal</option>
-                  <option value="propaganda-eventos">🥧 Propaganda: Salgados 4L &amp; Doces</option>
-                  <option value="propaganda-relampago">🔥 Propaganda: Promoção Relâmpago</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="mkt-package-select" class="block text-xs font-bold uppercase text-slate-600 mb-1">Pacote / Oferta Base</label>
-                <select
-                  id="mkt-package-select"
-                  onchange="generateMarketingMessage()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-[#faf9f6]"
-                ></select>
-              </div>
-
-              <div>
-                <label for="mkt-target-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Empresa / Cliente (opcional)</label>
-                <input
-                  type="text"
-                  id="mkt-target-name"
-                  oninput="generateMarketingMessage()"
-                  placeholder="Ex.: Balance Pilates / Contec"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                />
-              </div>
-
-              <div>
-                <label for="mkt-target-phone" class="block text-xs font-bold uppercase text-slate-600 mb-1">WhatsApp Destino (opcional)</label>
-                <input
-                  type="text"
-                  id="mkt-target-phone"
-                  placeholder="(47) 99999-9999 (vazio = escolher contato)"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                />
-              </div>
-
-              <div class="sm:col-span-2">
-                <label for="mkt-bonus" class="block text-xs font-bold uppercase text-slate-600 mb-1">Condição Especial / Bônus</label>
-                <input
-                  type="text"
-                  id="mkt-bonus"
-                  oninput="generateMarketingMessage()"
-                  value="Entrega grátis na primeira semana + 2 marmitas de degustação para a equipe"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          <!-- Preview & WhatsApp Launch (6 cols) -->
-          <div class="lg:col-span-6 bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Pronto para Disparo</span>
-                <h3 class="text-lg font-extrabold text-[#16261d]">Texto da Proposta / Propaganda</h3>
-              </div>
-              <button
-                type="button"
-                onclick="generateMarketingMessage()"
-                class="text-xs font-bold text-[#15803d] hover:underline cursor-pointer"
-              >
-                <i class="fa-solid fa-rotate mr-1"></i> Regenerar
-              </button>
-            </div>
-
-            <textarea
-              id="mkt-generated-text"
-              rows="9"
-              class="w-full p-3.5 rounded-2xl border border-slate-300 text-sm leading-relaxed bg-[#faf9f6] focus:bg-white focus:outline-none focus:border-[#15803d]"
-            ></textarea>
-
-            <div class="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onclick="launchMarketingWhatsApp()"
-                class="flex-1 py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-2"
-              >
-                <i class="fa-brands fa-whatsapp text-lg"></i>
-                <span>Enviar Agora no WhatsApp</span>
-              </button>
-              <button
-                type="button"
-                onclick="copyTextToClipboard(document.getElementById('mkt-generated-text').value, 'Texto copiado!')"
-                class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <i class="fa-regular fa-copy"></i> Copiar
-              </button>
-              <button
-                type="button"
-                onclick="saveMarketingTemplate()"
-                class="py-3 px-4 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#db2777] border border-pink-200 font-bold text-sm cursor-pointer inline-flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-bookmark"></i> Salvar Modelo
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Saved Campaigns & Proposals -->
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-3">
-          <h4 class="text-sm font-extrabold text-[#16261d]">Modelos Salvos de Propostas e Propagandas</h4>
-          <div id="admin-saved-campaigns-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB: MUDAR LAYOUT & IDENTIDADE VISUAL -->
-      <div id="admin-panel-layout" class="hidden">
-        <form onsubmit="saveThemeAndLayout(event)" class="bg-white border border-[#e5e2da] rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <!-- Extra Ingredients Add-on Manager -->
+        <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
           <div class="border-b border-slate-100 pb-3">
-            <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Personalização Visual</span>
-            <h3 class="text-lg font-extrabold text-[#16261d]">Mudar Layout, Cores e Textos do Aplicativo</h3>
+            <span class="text-[11px] font-extrabold uppercase text-[#15803d]">Personalização</span>
+            <h3 class="text-lg font-extrabold text-[#16261d]">Gerenciar Ingredientes Adicionais (Extras)</h3>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Theme & Colors -->
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-4 space-y-4">
-              <h4 class="text-sm font-extrabold text-[#16261d]">1. Paleta de Cores &amp; Tema</h4>
-
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-600 mb-2">Temas Prontos</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="applyThemePreset('#16261d','#15803d','#db2777','#faf9f6')" class="p-2.5 rounded-xl border border-slate-300 bg-white text-left text-xs font-bold cursor-pointer hover:border-[#15803d]">
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#15803d] mr-1"></span>
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#db2777] mr-1"></span>
-                    Clássico Nanda
-                  </button>
-                  <button type="button" onclick="applyThemePreset('#143326','#0d9488','#d97706','#f8faf8')" class="p-2.5 rounded-xl border border-slate-300 bg-white text-left text-xs font-bold cursor-pointer hover:border-[#15803d]">
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#0d9488] mr-1"></span>
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#d97706] mr-1"></span>
-                    Botânico &amp; Dourado
-                  </button>
-                  <button type="button" onclick="applyThemePreset('#3b0764','#9333ea','#e11d48','#fdf8fc')" class="p-2.5 rounded-xl border border-slate-300 bg-white text-left text-xs font-bold cursor-pointer hover:border-[#15803d]">
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#9333ea] mr-1"></span>
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#e11d48] mr-1"></span>
-                    Rosa Gourmet
-                  </button>
-                  <button type="button" onclick="applyThemePreset('#1e293b','#2563eb','#059669','#f8fafc')" class="p-2.5 rounded-xl border border-slate-300 bg-white text-left text-xs font-bold cursor-pointer hover:border-[#15803d]">
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#2563eb] mr-1"></span>
-                    <span class="inline-block w-3 h-3 rounded-full bg-[#059669] mr-1"></span>
-                    Corporativo Azul
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div>
-                  <label for="ly-dark" class="block text-[11px] font-bold text-slate-600 mb-1">Topo / Escuro</label>
-                  <input type="color" id="ly-dark" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
-                </div>
-                <div>
-                  <label for="ly-primary" class="block text-[11px] font-bold text-slate-600 mb-1">Botão Principal</label>
-                  <input type="color" id="ly-primary" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
-                </div>
-                <div>
-                  <label for="ly-accent" class="block text-[11px] font-bold text-slate-600 mb-1">Destaque</label>
-                  <input type="color" id="ly-accent" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
-                </div>
-                <div>
-                  <label for="ly-bg" class="block text-[11px] font-bold text-slate-600 mb-1">Fundo Página</label>
-                  <input type="color" id="ly-bg" class="w-full h-9 rounded-lg border border-slate-300 cursor-pointer" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Layout & Texts -->
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-4 space-y-3">
-              <h4 class="text-sm font-extrabold text-[#16261d]">2. Estrutura do Menu &amp; Textos</h4>
-
-              <div>
-                <label for="ly-grid-style" class="block text-xs font-bold uppercase text-slate-600 mb-1">Estilo de Exibição dos Pratos (Cliente)</label>
-                <select id="ly-grid-style" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-                  <option value="2col">Grade 2 Colunas Amplas (Padrão)</option>
-                  <option value="3col">Grade 3 Colunas Compactas</option>
-                  <option value="list">Lista Horizontal Detalhada</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="ly-brand-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Título Principal no Cabeçalho</label>
-                <input type="text" id="ly-brand-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-
-              <div>
-                <label for="ly-brand-subtitle" class="block text-xs font-bold uppercase text-slate-600 mb-1">Subtítulo / Slogan do Topo</label>
-                <input type="text" id="ly-brand-subtitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-              </div>
-
-              <div>
-                <label for="ly-promo-banner" class="block text-xs font-bold uppercase text-slate-600 mb-1">Banner de Aviso / Promoção no Menu do Cliente</label>
-                <input
-                  type="text"
-                  id="ly-promo-banner"
-                  placeholder="Ex.: Combo Semanal 20 Itens por R$ 229,90 — Peça já!"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
-                />
-              </div>
-
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 pt-1 cursor-pointer">
-                <input type="checkbox" id="ly-show-wall" class="rounded text-[#15803d]" />
-                <span>Exibir Mural Público de Agradecimentos na aba do Cliente</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button
-              type="submit"
-              class="px-6 py-3 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm cursor-pointer transition"
-            >
-              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Aplicar Layout &amp; Salvar
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- ADMIN TAB: MURAL & FEEDBACKS (SUGESTÕES E AGRADECIMENTOS) -->
-      <div id="admin-panel-feedbacks" class="hidden space-y-4">
-        <div class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm">
-          <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Relacionamento</span>
-          <h3 class="text-lg font-extrabold text-[#16261d]">Sugestões &amp; Agradecimentos dos Clientes</h3>
-          <p class="text-xs sm:text-sm text-slate-600">Responda aos clientes e escolha quais mensagens ficam visíveis no Mural Público.</p>
-        </div>
-        <div id="admin-feedbacks-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      </div>
-
-      <!-- ADMIN TAB 3: DELIVERY & PAYMENT SETTINGS -->
-      <div id="admin-panel-settings" class="hidden">
-        <form onsubmit="saveStoreSettings(event)" class="bg-white border border-[#e5e2da] rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
-          <div class="border-b border-slate-100 pb-3">
-            <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Operação da Loja</span>
-            <h3 class="text-lg font-extrabold text-[#16261d]">Configurações de Entrega, Pagamento e WhatsApp</h3>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Delivery Config -->
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-4 space-y-3">
-              <h4 class="text-sm font-extrabold text-[#16261d]">Entrega &amp; Retirada (Blumenau)</h4>
-
-              <label class="flex items-center justify-between text-xs sm:text-sm font-semibold cursor-pointer">
-                <span>Habilitar Entrega (Delivery)</span>
-                <input type="checkbox" id="cfg-allow-delivery" class="w-4 h-4 text-[#15803d]" />
-              </label>
-
-              <label class="flex items-center justify-between text-xs sm:text-sm font-semibold cursor-pointer">
-                <span>Habilitar Retirada no Local</span>
-                <input type="checkbox" id="cfg-allow-pickup" class="w-4 h-4 text-[#15803d]" />
-              </label>
-
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label for="cfg-default-fee" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Taxa Padrão (R$)</label>
-                  <input type="number" step="0.50" min="0" id="cfg-default-fee" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-                </div>
-                <div>
-                  <label for="cfg-min-order" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Pedido Mínimo (R$)</label>
-                  <input type="number" step="1" min="0" id="cfg-min-order" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-                </div>
-              </div>
-
-              <div>
-                <label for="cfg-neighborhood-fees" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-                  Taxas por Bairro (formato: Bairro=Valor, separados por vírgula)
-                </label>
-                <textarea
-                  id="cfg-neighborhood-fees"
-                  rows="3"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                ></textarea>
-              </div>
-            </div>
-
-            <!-- Payment & WhatsApp Config -->
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-4 space-y-3">
-              <h4 class="text-sm font-extrabold text-[#16261d]">Formas de Pagamento &amp; Contato</h4>
-
-              <label class="flex items-center justify-between text-xs sm:text-sm font-semibold cursor-pointer">
-                <span>Aceitar PIX</span>
-                <input type="checkbox" id="cfg-pay-pix" class="w-4 h-4 text-[#15803d]" />
-              </label>
-
-              <label class="flex items-center justify-between text-xs sm:text-sm font-semibold cursor-pointer">
-                <span>Aceitar Cartão (Crédito / Débito)</span>
-                <input type="checkbox" id="cfg-pay-card" class="w-4 h-4 text-[#15803d]" />
-              </label>
-
-              <label class="flex items-center justify-between text-xs sm:text-sm font-semibold cursor-pointer">
-                <span>Aceitar Dinheiro (com Troco)</span>
-                <input type="checkbox" id="cfg-pay-cash" class="w-4 h-4 text-[#15803d]" />
-              </label>
-
-              <div>
-                <label for="cfg-pix-key" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Chave PIX / Instruções</label>
-                <input
-                  type="text"
-                  id="cfg-pix-key"
-                  placeholder="Ex.: (47) 99999-9999 ou CPF/CNPJ/E-mail"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
-                />
-              </div>
-
-              <div>
-                <label for="cfg-whatsapp" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">WhatsApp da Loja (DDD + Número)</label>
-                <input
-                  type="text"
-                  id="cfg-whatsapp"
-                  placeholder="47999999999"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button
-              type="submit"
-              class="px-6 py-3 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm cursor-pointer transition"
-            >
-              <i class="fa-solid fa-check mr-1.5"></i> Salvar Configurações
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- ADMIN TAB 4: ACCOUNTS, REGISTERED EMAILS & PASSWORDS -->
-      <div id="admin-panel-users" class="hidden space-y-5">
-        <form onsubmit="addOrAuthorizeAccount(event)" class="bg-white border border-[#e5e2da] rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="border-b border-slate-100 pb-3">
-            <span class="text-[11px] font-extrabold uppercase text-[#db2777]">Controle de Acesso</span>
-            <h3 class="text-lg font-extrabold text-[#16261d]">Cadastrar / Autorizar E-mail e Senha (Cliente ou Administrador)</h3>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label for="usr-email" class="block text-xs font-bold uppercase text-slate-600 mb-1">E-mail *</label>
-              <input
-                type="email"
-                id="usr-email"
-                required
-                placeholder="novo@email.com"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
-              />
-            </div>
-
-            <div>
-              <label for="usr-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome *</label>
+          <form onsubmit="addExtraIngredient(event)" class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[200px]">
+              <label for="extra-ing-name" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome do Adicional *</label>
               <input
                 type="text"
-                id="usr-name"
+                id="extra-ing-name"
                 required
-                placeholder="Nome do usuário"
+                placeholder="Ex.: Frango desfiado extra (80g)"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
-
-            <div>
-              <label for="usr-role" class="block text-xs font-bold uppercase text-slate-600 mb-1">Perfil de Acesso *</label>
-              <select
-                id="usr-role"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold"
-              >
-                <option value="cliente">Cliente (Somente Menu)</option>
-                <option value="admin">Administrador (Acesso Total)</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="usr-password" class="block text-xs font-bold uppercase text-slate-600 mb-1">Senha Inicial *</label>
+            <div class="w-36">
+              <label for="extra-ing-price" class="block text-xs font-bold uppercase text-slate-600 mb-1">Valor Extra (R$) *</label>
               <input
-                type="text"
-                id="usr-password"
+                type="number"
+                step="0.50"
+                min="0"
+                id="extra-ing-price"
                 required
-                minlength="4"
-                placeholder="Ex.: senha123"
+                placeholder="5.00"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
               />
             </div>
-          </div>
-
-          <div class="flex justify-end">
             <button
               type="submit"
-              class="px-5 py-2.5 rounded-xl bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-sm cursor-pointer transition"
+              class="px-4 py-2 rounded-xl bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-sm cursor-pointer transition"
             >
-              <i class="fa-solid fa-user-plus mr-1.5"></i> Salvar / Autorizar Acesso
+              + Adicionar Extra
             </button>
-          </div>
-        </form>
+          </form>
 
-        <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          <div id="admin-extra-ingredients-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <!-- Existing Menu Items List -->
+        <div id="admin-menu-items-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
-    </section>
-  </main>
 
+      <!-- ADMIN TAB: PACOTES PARA EMPRESAS & ACADEMIAS -->
+<!-- ... existing code ... -->
   <!-- INGREDIENT CUSTOMIZATION MODAL (Add & Remove Ingredients) -->
+<!-- ... existing code ... -->
+  </div>
+
+  <!-- MOBILE PWA INSTALLATION GUIDE MODAL (Android & iPhone/iOS) -->
   <div
-    id="customize-modal"
-    class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+    id="pwa-install-modal"
+    class="fixed inset-0 z-[60] hidden bg-black/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     role="dialog"
     aria-modal="true"
   >
-    <div class="bg-white border border-[#e5e2da] rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="bg-[#16261d] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#db2777] shrink-0">
-        <div>
-          <span id="cust-category-badge" class="text-[11px] font-bold uppercase tracking-wider text-emerald-300"></span>
-          <h3 id="cust-dish-title" class="text-lg font-extrabold">Personalizar Ingredientes</h3>
+    <div class="bg-white border border-[#e5e2da] rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-hidden safe-bottom-bar">
+      <div class="bg-[#16261d] text-white px-5 py-4 flex items-center justify-between border-b-4 border-[#db2777]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#db2777] flex items-center justify-center text-white">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Atalho na Tela Inicial</span>
+            <h3 class="text-base sm:text-lg font-extrabold">Instalar App no Celular</h3>
+          </div>
         </div>
         <button
           type="button"
-          onclick="closeCustomizeModal()"
-          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+          onclick="closePWAInstallModal()"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
         >
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto custom-scroll space-y-5 flex-1">
-        <p id="cust-dish-subtitle" class="text-xs sm:text-sm text-slate-600"></p>
-
-        <!-- Remove Ingredients -->
-        <div id="cust-remove-section" class="space-y-2">
-          <h4 class="text-xs font-extrabold uppercase text-[#16261d] flex items-center gap-1.5">
-            <i class="fa-solid fa-minus-circle text-rose-600"></i> Retirar Ingredientes
-          </h4>
-          <div id="cust-remove-list" class="flex flex-wrap gap-2"></div>
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
+        <!-- Native One-Click Button (shown when Chrome/Android supports beforeinstallprompt) -->
+        <div id="pwa-native-install-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+          <p class="font-extrabold text-[#16261d]">Seu aparelho suporta instalação direta em 1 toque:</p>
+          <button
+            type="button"
+            onclick="executeNativePWAPrompt()"
+            class="w-full py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm shadow-sm cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-download"></i>
+            <span>Instalar Agora na Tela Inicial</span>
+          </button>
         </div>
 
-        <!-- Add Extra Ingredients -->
-        <div class="space-y-2">
-          <h4 class="text-xs font-extrabold uppercase text-[#16261d] flex items-center gap-1.5">
-            <i class="fa-solid fa-plus-circle text-[#15803d]"></i> Adicionar Ingredientes Extras
-          </h4>
-          <div id="cust-extras-list" class="space-y-2"></div>
+        <!-- Android Instructions -->
+        <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-[#16261d] flex items-center gap-2">
+            <i class="fa-brands fa-android text-[#15803d] text-base"></i>
+            <span>No Android (Google Chrome):</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600 leading-relaxed">
+            <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome.</li>
+            <li>Selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</li>
+            <li>Confirme tocando em <strong>"Instalar"</strong>.</li>
+          </ol>
         </div>
 
-        <!-- Custom Note -->
-        <div>
-          <label for="cust-notes-input" class="block text-xs font-bold uppercase text-slate-600 mb-1">
-            Observações Especiais (opcional)
-          </label>
-          <input
-            type="text"
-            id="cust-notes-input"
-            placeholder="Ex.: Pouco sal, molho separado, entregar até 12h..."
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-[#faf9f6]"
-          />
+        <!-- iOS / iPhone Instructions -->
+        <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-[#16261d] flex items-center gap-2">
+            <i class="fa-brands fa-apple text-[#db2777] text-base"></i>
+            <span>No iPhone / iPad (Safari):</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1 text-xs text-slate-600 leading-relaxed">
+            <li>Toque no ícone de <strong>Compartilhar</strong> (<i class="fa-solid fa-arrow-up-from-bracket text-sky-600"></i>) na barra inferior do Safari.</li>
+            <li>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+            <li>Toque em <strong>"Adicionar"</strong> no canto superior direito.</li>
+          </ol>
         </div>
-      </div>
 
-      <div class="bg-slate-50 px-5 py-4 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
-        <div>
-          <span class="text-[11px] font-bold uppercase text-slate-500 block">Valor unitário</span>
-          <span id="cust-total-price" class="text-lg font-extrabold text-[#15803d]">R$ 0,00</span>
-        </div>
         <button
           type="button"
-          onclick="confirmCustomizedItemToCart()"
-          class="px-5 py-3 rounded-2xl bg-[#15803d] hover:bg-[#166534] text-white font-extrabold text-sm cursor-pointer transition inline-flex items-center gap-2"
+          onclick="closePWAInstallModal()"
+          class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs text-slate-700 cursor-pointer"
         >
-          <i class="fa-solid fa-cart-plus"></i>
-          <span>Adicionar ao Carrinho</span>
+          Entendi
         </button>
       </div>
     </div>
   </div>
+
+  <!-- STICKY MOBILE BOTTOM NAVIGATION & QUICK CART BAR (Visible on mobile screens when logged in) -->
+  <nav
+    id="mobile-bottom-nav"
+    class="hidden sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#e5e2da] px-3 pt-2 safe-bottom-bar shadow-2xl"
+    aria-label="Navegação rápida mobile"
+  >
+    <div id="mobile-bottom-nav-inner" class="grid grid-cols-4 gap-1.5"></div>
+  </nav>
 
   <script>
     /**
@@ -1313,444 +438,304 @@
       FEEDBACKS: 'mfn_feedbacks_v1',
       CORPORATE: 'mfn_corporate_packages_v1',
       CAMPAIGNS: 'mfn_marketing_campaigns_v1',
-      THEME: 'mfn_theme_layout_v1'
+      THEME: 'mfn_theme_layout_v1',
+      INSTALL_DISMISSED: 'mfn_pwa_banner_dismissed_v1'
     };
 
     /**
-     * Default accounts (Cliente and Administrador) with pre-registered emails and passwords.
+     * Official menu items from Marmitas Fit da Nanda PDF.
      */
-    const DEFAULT_USERS = [
-      {
-        id: 'u-admin-1',
-        name: 'Nanda (Administradora)',
-        email: 'nanda@marmitasnanda.com.br',
-        passwordHash: btoa('admin123'),
-        phone: '(47) 99999-0000',
-        role: 'admin',
-        active: true
-      },
-      {
-        id: 'u-client-1',
-        name: 'Cliente Demo Blumenau',
-        email: 'cliente@marmitasnanda.com.br',
-        passwordHash: btoa('fit123'),
-        phone: '(47) 99152-6594',
-        role: 'cliente',
-        active: true
-      },
-      {
-        id: 'u-client-2',
-        name: 'Parceira Ponta Aguda (Pré-autorizada)',
-        email: 'parceiro@pontaaguda.com.br',
-        passwordHash: btoa('nanda2026'),
-        phone: '(47) 99260-3478',
-        role: 'cliente',
-        active: true
-      }
+    const DEFAULT_MENU = [
+      { id: 'm-01', category: 'Marmitas & Caldos', name: 'Marmita Fit 250g', subtitle: 'Porção leve 250g • Consulte o cardápio da semana', price: 15.50, available: true, highlight: true, removable: ['Cebola', 'Alho', 'Tempero verde', 'Pimenta'] },
+      { id: 'm-02', category: 'Marmitas & Caldos', name: 'Marmita Fit 500g', subtitle: 'Porção completa 500g • Ideal para pós-treino', price: 23.50, available: true, highlight: true, removable: ['Cebola', 'Alho', 'Tempero verde', 'Pimenta'] },
+      { id: 'm-03', category: 'Marmitas & Caldos', name: 'Marmita 400g Cardapiado', subtitle: 'Prato do cardápio semanal (400g) • Consultar valores', price: 20.00, available: true, highlight: false, removable: ['Cebola', 'Alho', 'Tempero verde'] },
+      { id: 'm-04', category: 'Marmitas & Caldos', name: 'Canjas e Sopas 500mL', subtitle: 'Porção individual 500mL • Quentinha e nutritiva', price: 18.00, available: true, highlight: false, removable: ['Cebola', 'Alho', 'Tempero verde'] },
+      { id: 'm-05', category: 'Marmitas & Caldos', name: 'Caldos 500mL', subtitle: 'Caldos artesanais 500mL • Consultar sabores da semana', price: 18.00, available: true, highlight: false, removable: ['Cebola', 'Bacon', 'Tempero verde'] },
+
+      { id: 'm-06', category: 'Salgados 4L', name: 'Pão Picante Tradicional (4L)', subtitle: 'Bandeja 4 Litros • Ideal para eventos e reuniões', price: 78.00, available: true, highlight: false, removable: ['Pimenta', 'Orégano'] },
+      { id: 'm-07', category: 'Salgados 4L', name: 'Pão Picante de Frango (4L)', subtitle: 'Bandeja 4 Litros • Recheio cremoso de frango', price: 78.00, available: true, highlight: false, removable: ['Pimenta', 'Milho', 'Orégano'] },
+      { id: 'm-08', category: 'Salgados 4L', name: 'Pastelão de Frango (4L)', subtitle: 'Bandeja 4 Litros • Massa leve e recheio farto', price: 67.00, available: true, highlight: true, removable: ['Milho', 'Azeitona', 'Tempero verde'] },
+      { id: 'm-09', category: 'Salgados 4L', name: 'Pastelão de Carne (4L)', subtitle: 'Bandeja 4 Litros • Carne moída temperada', price: 70.00, available: true, highlight: false, removable: ['Azeitona', 'Cebola', 'Tempero verde'] },
+      { id: 'm-10', category: 'Salgados 4L', name: 'Cachorrão (4L)', subtitle: 'Bandeja 4 Litros • Clássico de forno', price: 67.00, available: true, highlight: false, removable: ['Milho', 'Ervilha', 'Batata palha'] },
+      { id: 'm-11', category: 'Salgados 4L', name: 'Pão Quente Tradicional (4L)', subtitle: 'Bandeja 4 Litros • Presunto, queijo e molho especial', price: 80.00, available: true, highlight: false, removable: ['Tomate', 'Orégano'] },
+      { id: 'm-12', category: 'Salgados 4L', name: 'Pão Quente de Frango (4L)', subtitle: 'Bandeja 4 Litros • Frango desfiado gratinado', price: 70.00, available: true, highlight: false, removable: ['Milho', 'Requeijão', 'Orégano'] },
+      { id: 'm-13', category: 'Salgados 4L', name: 'Pão Quente de Brócolis e Bacon (4L)', subtitle: 'Bandeja 4 Litros • Brócolis fresco com bacon crocante', price: 85.00, available: true, highlight: false, removable: ['Bacon', 'Alho', 'Orégano'] },
+      { id: 'm-14', category: 'Salgados 4L', name: 'Pão Quente de Brócolis e Palmito (4L)', subtitle: 'Bandeja 4 Litros • Opção vegetariana cremosa', price: 85.00, available: true, highlight: false, removable: ['Palmito', 'Orégano'] },
+      { id: 'm-15', category: 'Salgados 4L', name: 'Lasanha de Frango (4L)', subtitle: 'Bandeja 4 Litros • Molho artesanal e queijo gratinado', price: 90.00, available: true, highlight: true, removable: ['Presunto', 'Orégano'] },
+      { id: 'm-16', category: 'Salgados 4L', name: 'Lasanha de Carne (4L)', subtitle: 'Bandeja 4 Litros • Bolonhesa artesanal', price: 92.00, available: true, highlight: false, removable: ['Presunto', 'Orégano'] },
+      { id: 'm-17', category: 'Salgados 4L', name: 'Pastelão de Frango Especial (4L)', subtitle: 'Bandeja 4 Litros • Receita especial da casa', price: 78.00, available: true, highlight: false, removable: ['Milho', 'Azeitona'] },
+      { id: 'm-18', category: 'Salgados 4L', name: 'Pastelão Vegano (4L)', subtitle: 'Bandeja 4 Litros • 100% vegetal com legumes selecionados', price: 50.00, available: true, highlight: false, removable: ['Pimentão', 'Cebola', 'Azeitona'] },
+
+      { id: 'm-19', category: 'Doces', name: 'Bolo Inglês', subtitle: 'Bolo caseiro fofinho • Receita tradicional', price: 25.00, available: true, highlight: false, removable: [] },
+      { id: 'm-20', category: 'Doces', name: 'Bolo Mesclado', subtitle: 'Massa baunilha e chocolate • Caseiro', price: 25.00, available: true, highlight: false, removable: [] },
+      { id: 'm-21', category: 'Doces', name: 'Bolo de Laranja', subtitle: 'Feito com suco natural de laranja', price: 25.00, available: true, highlight: false, removable: [] },
+      { id: 'm-22', category: 'Doces', name: 'Sagu 500mL', subtitle: 'Pote 500mL • Sagu tradicional', price: 12.00, available: true, highlight: false, removable: [] },
+      { id: 'm-23', category: 'Doces', name: 'Nega Maluca Média', subtitle: 'Bolo de chocolate com cobertura cremosa', price: 65.00, available: true, highlight: false, removable: ['Granulado'] },
+      { id: 'm-24', category: 'Doces', name: 'Nega Maluca Recheada', subtitle: 'Bolo de chocolate com recheio e cobertura especial', price: 100.00, available: true, highlight: true, removable: ['Granulado'] },
+      { id: 'm-25', category: 'Doces', name: 'Pudim de Leite (Tamanho Padrão)', subtitle: 'Pudim cremoso com calda caramelizada', price: 55.00, available: true, highlight: false, removable: [] },
+      { id: 'm-26', category: 'Doces', name: 'Torta de Bolacha (250g)', subtitle: 'Porção individual 250g • Creme suave', price: 12.00, available: true, highlight: false, removable: [] },
+      { id: 'm-27', category: 'Doces', name: 'Torta de Bolacha (4L)', subtitle: 'Bandeja 4 Litros • Sobremesa para toda a equipe/família', price: 100.00, available: true, highlight: false, removable: [] },
+
+      { id: 'm-28', category: 'Saladas', name: 'Salada de Frutas', subtitle: 'Frutas frescas selecionadas e picadas no dia', price: 18.00, available: true, highlight: true, removable: ['Banana', 'Mamão', 'Melão', 'Abacaxi'] },
+      { id: 'm-29', category: 'Saladas', name: 'Salada In Natura', subtitle: 'Folhas frescas e legumes higienizados prontos para consumo', price: 10.00, available: true, highlight: false, removable: ['Cebola roxa', 'Tomate', 'Pepino', 'Cenoura'] },
+
+      { id: 'm-30', category: 'Sanduíches', name: 'Sanduíche Natural Cenoura com Peito de Peru*', subtitle: '*Acompanha folhas de alface e tomate em rodelas', price: 13.90, available: true, highlight: true, removable: ['Alface', 'Tomate', 'Cenoura ralada', 'Maionese temperada'] },
+      { id: 'm-31', category: 'Sanduíches', name: 'Sanduíche Natural Frango Cremoso*', subtitle: '*Acompanha folhas de alface e tomate em rodelas', price: 14.50, available: true, highlight: true, removable: ['Alface', 'Tomate', 'Milho', 'Cenoura ralada'] },
+      { id: 'm-32', category: 'Sanduíches', name: 'Sanduíche Natural Tradicional Presunto e Queijo*', subtitle: '*Acompanha folhas de alface e tomate em rodelas', price: 10.00, available: true, highlight: false, removable: ['Alface', 'Tomate', 'Maionese'] },
+      { id: 'm-33', category: 'Sanduíches', name: 'Sanduíche Natural de Atum*', subtitle: '*Acompanha folhas de alface e tomate em rodelas', price: 16.80, available: true, highlight: false, removable: ['Alface', 'Tomate', 'Cebola', 'Azeitona'] },
+      { id: 'm-34', category: 'Sanduíches', name: 'Pão Francês, Ovo e Queijo', subtitle: 'Lanche rápido feito na hora', price: 12.50, available: true, highlight: false, removable: ['Queijo', 'Orégano'] }
     ];
 
-    /**
-     * Default corporate packages for businesses, clinics, and gyms in Blumenau.
-     */
-    const DEFAULT_CORPORATE_PACKAGES = [
-      {
-        id: 'corp-1',
-        name: 'Combo Academia VIP • 20 Itens Semanais',
-        target: 'Academias & Estúdios',
-        qtyLabel: '5 marmitas 250g + 5 sanduíches + 5 saladas frutas + 5 saladas',
-        price: 229.90,
-        benefits: 'Até 2 sabores de marmitas e 2 recheios de sanduíches • Entrega programada em Blumenau',
-        active: true,
-        showOnClientMenu: true
-      },
-      {
-        id: 'corp-2',
-        name: 'Pacote Equipe Empresa • 10 Marmitas Fit',
-        target: 'Empresas & Escritórios',
-        qtyLabel: '10 marmitas fit de 250g ou 400g',
-        price: 149.00,
-        benefits: 'Ideal para almoço da equipe no escritório • Entrega no horário comercial',
-        active: true,
-        showOnClientMenu: true
-      },
-      {
-        id: 'corp-3',
-        name: 'Kit Coffee & Reunião Corporativa (4L)',
-        target: 'Eventos & Coffee Break',
-        qtyLabel: '1 Salgado 4L + 1 Bolo Caseiro + 1 Torta 4L',
-        price: 185.00,
-        benefits: 'Perfeito para aniversariantes do mês e reuniões de equipe',
-        active: true,
-        showOnClientMenu: true
-      }
+    const DEFAULT_EXTRA_INGREDIENTS = [
+      { id: 'ext-1', name: 'Frango desfiado temperado (80g)', price: 5.50 },
+      { id: 'ext-2', name: 'Ovo cozido / mexido', price: 3.00 },
+      { id: 'ext-3', name: 'Queijo mussarela / branco', price: 4.00 },
+      { id: 'ext-4', name: 'Mix de sementes / Chia / Linhaça', price: 2.50 },
+      { id: 'ext-5', name: 'Creme de ricota leve', price: 3.50 },
+      { id: 'ext-6', name: 'Porção extra de legumes salteados', price: 4.50 }
     ];
 
-    /**
-     * Default client suggestions and appreciations.
-     */
-    const DEFAULT_FEEDBACKS = [
-      {
-        id: 'fb-1',
-        createdAt: '26/11/2026',
-        authorName: 'Cliente Demo Blumenau',
-        authorEmail: 'cliente@marmitasnanda.com.br',
-        type: 'Agradecimento / Elogio',
-        rating: 5,
-        message: 'Marmitas super bem temperadas e fresquinhas! O sanduíche de frango cremoso salvou minha semana na academia.',
-        approvedPublic: true,
-        adminReply: 'Muito obrigada pelo carinho! Ficamos felizes em ajudar na sua rotina fit 💚'
-      },
-      {
-        id: 'fb-2',
-        createdAt: '27/11/2026',
-        authorName: 'Parceira Ponta Aguda',
-        authorEmail: 'parceiro@pontaaguda.com.br',
-        type: 'Sugestão de Prato ou Sabor',
-        rating: 5,
-        message: 'Sugestão: incluir opção de panqueca integral de frango ou escondidinho de batata-doce no cardápio da semana!',
-        approvedPublic: true,
-        adminReply: 'Ótima ideia! Já anotamos para o próximo cardápio semanal.'
-      }
-    ];
-
-    /**
-     * Default saved marketing & proposal templates.
-     */
-    const DEFAULT_CAMPAIGNS = [
-      {
-        id: 'cmp-1',
-        title: 'Campanha Combo Semanal 20 Itens',
-        text: '🥗 *MARMITAS FIT DA NANDA — CARDÁPIO DA SEMANA*\n\nFacilite sua rotina com o nosso *Combo Semanal de 20 Itens por R$ 229,90*:\n• 5 Marmitinhas Fit (250g)\n• 5 Sanduíches Naturais\n• 5 Saladas de Frutas\n• 5 Saladas In Natura\n\nPeça agora pelo nosso Menu Inteligente e escolha seus ingredientes!'
-      }
-    ];
-
-    /**
-     * Default visual theme & layout preferences.
-     */
-    const DEFAULT_THEME = {
-      darkColor: '#16261d',
-      primaryColor: '#15803d',
-      accentColor: '#db2777',
-      bgColor: '#faf9f6',
-      gridStyle: '2col',
-      brandName: 'Marmitas Fit da Nanda',
-      brandSubtitle: 'Blumenau/SC • Cozinha artesanal & fit',
-      promoBanner: 'Combo Semanal 20 Itens por R$ 229,90 • Personalize seus ingredientes no pedido!',
-      showPublicWall: true
+    const DEFAULT_REMOVABLES_BY_CAT = {
+      'Marmitas & Caldos': ['Cebola', 'Alho', 'Tempero verde', 'Pimenta'],
+      'Salgados 4L': ['Milho', 'Azeitona', 'Cebola', 'Orégano'],
+      'Doces': ['Granulado', 'Canela'],
+      'Saladas': ['Cebola roxa', 'Tomate', 'Cenoura'],
+      'Sanduíches': ['Alface', 'Tomate', 'Maionese', 'Cenoura']
     };
 
-    // Runtime state
-    let users = [];
-    let session = null;
-    let menuItems = [];
-    let extraIngredients = [];
-    let storeSettings = {};
-    let orders = [];
-    let feedbacks = [];
-    let corporatePackages = [];
-    let savedCampaigns = [];
-    let themeSettings = {};
+    const DEFAULT_SETTINGS = {
+      allowDelivery: true,
+      allowPickup: true,
+      defaultDeliveryFee: 8.00,
+      minOrderAmount: 0,
+      neighborhoodFeesText: 'Ponta Aguda=7.00, Vorstadt=7.00, Centro=8.00, Victor Konder=8.00, Vila Nova=9.00, Itoupava Seca=10.00, Garcia=10.00',
+      payPix: true,
+      payCard: true,
+      payCash: true,
+      pixKey: 'Chave PIX: (47) 99999-0000 — Marmitas Fit da Nanda',
+      whatsappNumber: '47999990000'
+    };
 
-    // Client UI state
-    let clientCategory = 'ALL';
-    let clientSubView = 'menu'; // 'menu' | 'orders' | 'feedback'
-    let clientFeedbackRating = 5;
-    let cart = [];
-    let selectedDeliveryMode = 'Entrega';
-    let selectedPaymentMethod = 'PIX';
-    let cashChangeValue = '';
-
+    const DEFAULT_ORDERS = [
+      {
+        id: 'PED-1042',
+        createdAt: '28/11/2026 11:35',
+        customerName: 'Cliente Demo Blumenau',
+        customerEmail: 'cliente@marmitasnanda.com.br',
+        customerPhone: '(47) 99152-6594',
+        deliveryMode: 'Entrega',
+        neighborhood: 'Ponta Aguda',
+        address: 'Av. Brasil, 311 - Ponta Aguda',
+        paymentMethod: 'PIX',
+        changeFor: '',
+        status: 'Em Preparo',
+        subtotal: 43.50,
+        deliveryFee: 7.00,
+        total: 50.50,
+        items: [
+          {
+            uid: 'seed-i1',
+            dishId: 'm-02',
+            name: 'Marmita Fit 500g',
+            basePrice: 23.50,
+            unitPrice: 29.00,
+            qty: 1,
+            removed: ['Cebola'],
+            extras: [{ id: 'ext-1', name: 'Frango desfiado temperado (80g)', price: 5.50 }],
+            note: 'Pouco sal'
+          },
+          {
+            uid: 'seed-i2',
+            dishId: 'm-31',
+            name: 'Sanduíche Natural Frango Cremoso*',
+            basePrice: 14.50,
+            unitPrice: 14.50,
+            qty: 1,
+            removed: [],
+            extras: [],
+            note: ''
+          }
+        ]
+      }
+    ];
+// ... existing code ...
     // Admin UI state
     let adminSubTab = 'orders'; // 'orders' | 'corporate' | 'menu' | 'marketing' | 'layout' | 'feedbacks' | 'settings' | 'users'
-    let users = [];
-    let session = null;
-    let menuItems = [];
-    let extraIngredients = [];
-    let storeSettings = {};
-    let orders = [];
-
-    // Client UI state
-    let clientCategory = 'ALL';
-    let clientSubView = 'menu'; // 'menu' | 'orders'
-    let cart = [];
-    let selectedDeliveryMode = 'Entrega';
-    let selectedPaymentMethod = 'PIX';
-    let cashChangeValue = '';
-
-    // Admin UI state
-    let adminSubTab = 'orders'; // 'orders' | 'menu' | 'settings' | 'users'
 
     // Customization modal state
     let customizingDishId = null;
     let modalRemovedIngredients = [];
     let modalSelectedExtras = [];
 
+    // PWA Installation state
+    let deferredInstallPrompt = null;
+
+    /**
+     * Generates a clean SVG brand icon data URI for the PWA Manifest, Favicon, and Apple Touch Icon.
+     */
+    function buildBrandIconSVGUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#16261d"/>
+        <circle cx="256" cy="256" r="196" fill="none" stroke="#db2777" stroke-width="24"/>
+        <path d="M256 132c-54 0-98 44-98 98 0 64 98 150 98 150s98-86 98-150c0-54-44-98-98-98zm0 134c-20 0-36-16-36-36s16-36 36-36 36 16 36 36-16 36-36 36z" fill="#22c55e"/>
+        <text x="256" y="438" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="44" fill="#ffffff">NANDA FIT</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    /**
+     * Initializes PWA Web App Manifest (with relative ./ paths safe for GitHub Pages subpaths)
+     * and registers an inline Service Worker for mobile home-screen installability.
+     */
+    function setupPWA() {
+      const iconUri = buildBrandIconSVGUri();
+      const faviconEl = document.getElementById('pwa-favicon');
+      const appleIconEl = document.getElementById('pwa-apple-icon');
+      if (faviconEl) faviconEl.href = iconUri;
+      if (appleIconEl) appleIconEl.href = iconUri;
+
+      const manifest = {
+        name: 'Marmitas Fit da Nanda — Menu Inteligente',
+        short_name: 'Marmitas Nanda',
+        description: 'Cardápio personalizável, pacotes empresariais e pedidos — Marmitas Fit da Nanda.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#faf9f6',
+        theme_color: '#16261d',
+        icons: [
+          {
+            src: iconUri,
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: iconUri,
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      try {
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestURL;
+      } catch (err) {
+        console.warn('Manifest Blob fallback:', err);
+      }
+
+      // Register inline Service Worker on HTTPS/localhost origins so Chrome/Android treats app as installable
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'marmitas-nanda-pwa-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+        } catch (err) {
+          console.warn('SW registration skipped:', err);
+        }
+      }
+
+      // Detect if already running as installed standalone app
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        document.getElementById('btn-pwa-install-header')?.classList.add('hidden');
+        document.getElementById('mobile-install-banner')?.classList.add('hidden');
+        const installedBadge = document.getElementById('badge-pwa-installed');
+        if (installedBadge) {
+          installedBadge.classList.remove('hidden');
+          installedBadge.classList.add('inline-flex');
+        }
+      } else if (localStorage.getItem(KEYS.INSTALL_DISMISSED) === '1') {
+        document.getElementById('mobile-install-banner')?.classList.add('hidden');
+      }
+
+      // Capture Android/Chrome native install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('pwa-native-install-box')?.classList.remove('hidden');
+        const sub = document.getElementById('mobile-install-subtext');
+        if (sub) sub.textContent = 'Toque em "Instalar" para adicionar o ícone direto na tela inicial!';
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('btn-pwa-install-header')?.classList.add('hidden');
+        document.getElementById('mobile-install-banner')?.classList.add('hidden');
+        closePWAInstallModal();
+        showToast('App Marmitas Fit da Nanda instalado na tela inicial!');
+      });
+    }
+
+    /**
+     * Triggers native install prompt if available, or opens the guided Android/iOS install modal.
+     */
+    function triggerPWAInstall() {
+      if (deferredInstallPrompt) {
+        executeNativePWAPrompt();
+      } else {
+        document.getElementById('pwa-install-modal')?.classList.remove('hidden');
+      }
+    }
+
+    async function executeNativePWAPrompt() {
+      if (!deferredInstallPrompt) {
+        document.getElementById('pwa-install-modal')?.classList.remove('hidden');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        closePWAInstallModal();
+      }
+    }
+
+    function closePWAInstallModal() {
+      document.getElementById('pwa-install-modal')?.classList.add('hidden');
+    }
+
+    function dismissMobileInstallBanner() {
+      document.getElementById('mobile-install-banner')?.classList.add('hidden');
+      try {
+        localStorage.setItem(KEYS.INSTALL_DISMISSED, '1');
+      } catch (e) {}
+    }
+
     /**
      * Reads JSON from localStorage safely with fallback.
      */
-    function readStorage(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return JSON.parse(JSON.stringify(fallback));
-        const parsed = JSON.parse(raw);
-        return parsed ?? JSON.parse(JSON.stringify(fallback));
-      } catch (err) {
-        console.warn('Erro ao ler', key, err);
-        return JSON.parse(JSON.stringify(fallback));
-      }
-    }
-
-    /**
-     * Writes JSON to localStorage safely.
-     */
-    function writeStorage(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (err) {
-        console.warn('Erro ao salvar', key, err);
-      }
-    }
-
-    /**
-     * Formats numeric value as BRL currency string.
-     */
-    function formatBRL(num) {
-      return Number(num || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    /**
-     * Displays a non-blocking toast notification.
-     */
-    function showToast(message, isError = false) {
-      const banner = document.getElementById('toast-banner');
-      const icon = document.getElementById('toast-icon');
-      const text = document.getElementById('toast-text');
-      text.textContent = message;
-      icon.className = isError
-        ? 'fa-solid fa-circle-exclamation text-rose-400 text-base shrink-0'
-        : 'fa-solid fa-circle-check text-emerald-400 text-base shrink-0';
-      banner.classList.remove('hidden');
-      clearTimeout(window.__mfnToastTimer);
-      window.__mfnToastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 3400);
-    }
-
-    /**
-     * Simple deterministic password encoder for localStorage demo persistence.
-     */
-    function encodePassword(pwd) {
-      return btoa(unescape(encodeURIComponent(String(pwd))));
-    }
-
-    /**
-     * Initializes all persistent stores.
-     */
-    function initStores() {
-      users = readStorage(KEYS.USERS, DEFAULT_USERS);
-      if (!Array.isArray(users) || users.length === 0) {
-        users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-        writeStorage(KEYS.USERS, users);
-      }
-      menuItems = readStorage(KEYS.MENU, DEFAULT_MENU);
-      extraIngredients = readStorage(KEYS.EXTRAS, DEFAULT_EXTRA_INGREDIENTS);
-      storeSettings = { ...DEFAULT_SETTINGS, ...readStorage(KEYS.SETTINGS, DEFAULT_SETTINGS) };
-      orders = readStorage(KEYS.ORDERS, DEFAULT_ORDERS);
-      feedbacks = readStorage(KEYS.FEEDBACKS, DEFAULT_FEEDBACKS);
-      corporatePackages = readStorage(KEYS.CORPORATE, DEFAULT_CORPORATE_PACKAGES);
-      savedCampaigns = readStorage(KEYS.CAMPAIGNS, DEFAULT_CAMPAIGNS);
-      themeSettings = { ...DEFAULT_THEME, ...readStorage(KEYS.THEME, DEFAULT_THEME) };
-      session = readStorage(KEYS.SESSION, null);
-      applyVisualThemeToDocument();
-    }
-
-    /**
-     * Applies saved CSS custom properties and header texts live across the app.
-     */
-    function applyVisualThemeToDocument() {
-      const root = document.documentElement;
-      root.style.setProperty('--brand-dark', themeSettings.darkColor || '#16261d');
-      root.style.setProperty('--brand-primary', themeSettings.primaryColor || '#15803d');
-      root.style.setProperty('--brand-accent', themeSettings.accentColor || '#db2777');
-      root.style.setProperty('--brand-bg', themeSettings.bgColor || '#faf9f6');
-
-      const nameEl = document.getElementById('header-brand-name');
-      const subEl = document.getElementById('header-brand-subtitle');
-      if (nameEl) nameEl.textContent = themeSettings.brandName || 'Marmitas Fit da Nanda';
-      if (subEl) subEl.textContent = themeSettings.brandSubtitle || 'Blumenau/SC • Cozinha artesanal & fit';
-    }
-
-    /**
-     * Copies text safely to clipboard with fallback and toast feedback.
-     */
-    function copyTextToClipboard(text, successMsg = 'Copiado!') {
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
-          fallbackCopy(text, successMsg);
-        });
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(successMsg);
-    }
-
-    /**
-     * Switches between Login and Create Password/Account tabs on the auth screen.
-     */
-    function switchAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-      document.getElementById('register-form').classList.toggle('hidden', isLogin);
-      document.getElementById('auth-tab-login').className = isLogin
-        ? 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#16261d] text-white transition cursor-pointer'
-        : 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#16261d] hover:bg-white/60 transition cursor-pointer';
-      document.getElementById('auth-tab-register').className = !isLogin
-        ? 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#16261d] text-white transition cursor-pointer'
-        : 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#16261d] hover:bg-white/60 transition cursor-pointer';
-      document.getElementById('auth-error-msg').classList.add('hidden');
-      document.getElementById('reg-feedback-msg').classList.add('hidden');
-    }
-
-    /**
-     * Fills demo credentials for quick testing of Cliente or Administrador mode.
-     */
-    function fillDemoCredentials(role) {
-      switchAuthTab('login');
-      if (role === 'admin') {
-        document.getElementById('login-email').value = 'nanda@marmitasnanda.com.br';
-        document.getElementById('login-password').value = 'admin123';
-      } else {
-        document.getElementById('login-email').value = 'cliente@marmitasnanda.com.br';
-        document.getElementById('login-password').value = 'fit123';
-      }
-      showToast(`Credenciais de ${role === 'admin' ? 'Administrador' : 'Cliente'} preenchidas.`);
-    }
-
-    /**
-     * Handles login by email and password.
-     */
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const password = document.getElementById('login-password').value;
-      const errBox = document.getElementById('auth-error-msg');
-
-      const found = users.find((u) => u.email.toLowerCase() === email && u.active !== false);
-      if (!found) {
-        errBox.textContent = 'E-mail não encontrado. Use a aba "Criar Senha / Cadastrar" para definir sua senha.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      if (found.passwordHash !== encodePassword(password)) {
-        errBox.textContent = 'Senha incorreta. Verifique e tente novamente.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      errBox.classList.add('hidden');
-      startSession(found);
-    }
-
-    /**
-     * Allows a user to create/set a password through a registered email (preserving role)
-     * or register a new Cliente account directly.
-     */
-    function handleRegisterSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('reg-email').value.trim().toLowerCase();
-      const name = document.getElementById('reg-name').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const pwd = document.getElementById('reg-password').value;
-      const confirmPwd = document.getElementById('reg-password-confirm').value;
-      const fbBox = document.getElementById('reg-feedback-msg');
-
-      if (pwd !== confirmPwd) {
-        fbBox.className = 'text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5';
-        fbBox.textContent = 'As senhas não conferem.';
-        fbBox.classList.remove('hidden');
-        return;
-      }
-
-      const existingIdx = users.findIndex((u) => u.email.toLowerCase() === email);
-      let activeUser;
-
-      if (existingIdx >= 0) {
-        // Registered email found: set/update its password while preserving its authorized role (cliente or admin)
-        users[existingIdx].passwordHash = encodePassword(pwd);
-        if (name) users[existingIdx].name = name;
-        if (phone) users[existingIdx].phone = phone;
-        users[existingIdx].active = true;
-        activeUser = users[existingIdx];
-        writeStorage(KEYS.USERS, users);
-        showToast(`Senha definida para o e-mail cadastrado (${activeUser.role.toUpperCase()})!`);
-      } else {
-        // New email creates a Cliente account (never grants admin privileges automatically)
-        activeUser = {
-          id: 'u-' + Date.now(),
-          name,
-          email,
-          passwordHash: encodePassword(pwd),
-          phone,
-          role: 'cliente',
-          active: true
-        };
-        users.unshift(activeUser);
-        writeStorage(KEYS.USERS, users);
-        showToast('Conta de cliente criada com sucesso!');
-      }
-
-      fbBox.classList.add('hidden');
-      startSession(activeUser);
-    }
-
-    /**
-     * Starts an authenticated user session and renders the corresponding role interface.
-     */
-    function startSession(user) {
-      session = {
-        userId: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone || '',
-        role: user.role
-      };
-      writeStorage(KEYS.SESSION, session);
-      renderShell();
-    }
-
-    /**
-     * Logs out the current user and returns to the authentication screen.
-     */
-    function logoutSession() {
-      session = null;
-      writeStorage(KEYS.SESSION, null);
-      cart = [];
-      renderShell();
-      showToast('Você saiu da conta.');
-    }
-
-    /**
-     * Renders either the Auth screen or the authenticated workspace (Cliente vs Admin).
-     */
-    function renderShell() {
-      const authScreen = document.getElementById('auth-screen');
-      const appMain = document.getElementById('app-main');
-      const headerBar = document.getElementById('header-session-bar');
-
+// ... existing code ...
       if (!session) {
         authScreen.classList.remove('hidden');
         appMain.classList.add('hidden');
+        document.getElementById('mobile-bottom-nav')?.classList.add('hidden');
         headerBar.innerHTML = `
           <span class="text-xs font-bold bg-white/10 text-emerald-200 px-3 py-1.5 rounded-xl">
             <i class="fa-solid fa-lock mr-1"></i> Acesso Restrito
@@ -1765,43 +750,49 @@
       const isAdmin = session.role === 'admin';
       const totalCartCount = cart.reduce((acc, c) => acc + c.qty, 0);
 
-      headerBar.innerHTML = `
-        <div class="hidden sm:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs">
-          <span class="w-2 h-2 rounded-full ${isAdmin ? 'bg-emerald-400' : 'bg-pink-400'}"></span>
-          <span class="font-bold">${session.name}</span>
-          <span class="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full ${isAdmin ? 'bg-emerald-500/30 text-emerald-200' : 'bg-pink-500/30 text-pink-200'}">
-            ${isAdmin ? 'Administrador' : 'Cliente'}
-          </span>
-        </div>
-        ${
-          !isAdmin
-            ? `<button
-                type="button"
-                onclick="switchClientSubView('menu'); document.getElementById('client-checkout-panel')?.scrollIntoView({ behavior: 'smooth' });"
-                class="inline-flex items-center gap-1.5 bg-[#db2777] hover:bg-[#be185d] text-white font-extrabold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
-              >
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Carrinho (${totalCartCount})</span>
-              </button>`
-            : ''
+      // Update mobile sticky bottom navigation bar for touch-first phone usage
+      const mobileBottomNav = document.getElementById('mobile-bottom-nav');
+      const mobileBottomInner = document.getElementById('mobile-bottom-nav-inner');
+      if (mobileBottomNav && mobileBottomInner) {
+        mobileBottomNav.classList.remove('hidden');
+        if (isAdmin) {
+          mobileBottomInner.innerHTML = `
+            <button type="button" onclick="switchAdminTab('orders')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${adminSubTab === 'orders' ? 'text-[#15803d] bg-emerald-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-clipboard-list text-sm"></i><span>Pedidos</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('menu')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${adminSubTab === 'menu' ? 'text-[#15803d] bg-emerald-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-bowl-food text-sm"></i><span>Cardápio</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('corporate')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${adminSubTab === 'corporate' ? 'text-[#db2777] bg-pink-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-building text-sm"></i><span>Empresas</span>
+            </button>
+            <button type="button" onclick="switchAdminTab('marketing')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${adminSubTab === 'marketing' ? 'text-[#15803d] bg-emerald-50' : 'text-slate-600'}">
+              <i class="fa-brands fa-whatsapp text-sm"></i><span>WhatsApp</span>
+            </button>
+          `;
+        } else {
+          mobileBottomInner.innerHTML = `
+            <button type="button" onclick="switchClientSubView('menu')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${clientSubView === 'menu' ? 'text-[#15803d] bg-emerald-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-utensils text-sm"></i><span>Menu</span>
+            </button>
+            <button type="button" onclick="switchClientSubView('menu'); setTimeout(() => document.getElementById('client-checkout-panel')?.scrollIntoView({ behavior: 'smooth' }), 60);" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer text-[#db2777] bg-pink-50/70">
+              <i class="fa-solid fa-cart-shopping text-sm"></i><span>Carrinho (${totalCartCount})</span>
+            </button>
+            <button type="button" onclick="switchClientSubView('orders')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${clientSubView === 'orders' ? 'text-[#15803d] bg-emerald-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-receipt text-sm"></i><span>Pedidos</span>
+            </button>
+            <button type="button" onclick="switchClientSubView('feedback')" class="py-1.5 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5 cursor-pointer ${clientSubView === 'feedback' ? 'text-[#db2777] bg-pink-50' : 'text-slate-600'}">
+              <i class="fa-solid fa-heart text-sm"></i><span>Elogios</span>
+            </button>
+          `;
         }
-        <button
-          type="button"
-          onclick="logoutSession()"
-          class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer"
-        >
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Sair</span>
-        </button>
-      `;
-
-      const navTabs = document.getElementById('role-nav-tabs');
-      const contextBadge = document.getElementById('role-context-badge');
-
+      }
+// ... existing code ...
       if (isAdmin) {
         // Administrator mode: full management options
         document.getElementById('client-menu-section').classList.add('hidden');
         document.getElementById('client-orders-section').classList.add('hidden');
+        document.getElementById('client-feedback-section').classList.add('hidden');
         document.getElementById('admin-section').classList.remove('hidden');
 
         navTabs.innerHTML = `
@@ -1812,939 +803,7 @@
         contextBadge.innerHTML = `<span>Logado como <strong>${session.email}</strong></span>`;
         renderAdminView();
       } else {
-        // Client mode: strictly menu, ingredient customization, delivery, payment, own order history, and suggestions/appreciations
-        document.getElementById('admin-section').classList.add('hidden');
-        navTabs.innerHTML = `
-          <button
-            type="button"
-            id="c-subtab-menu"
-            onclick="switchClientSubView('menu')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition ${
-              clientSubView === 'menu' ? 'theme-primary-bg bg-[#15803d] text-white shadow-xs' : 'bg-[#f3f1ec] text-[#16261d] hover:bg-slate-200'
-            }"
-          >
-            <i class="fa-solid fa-utensils mr-1.5"></i> Menu &amp; Pedidos
-          </button>
-          <button
-            type="button"
-            id="c-subtab-orders"
-            onclick="switchClientSubView('orders')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition ${
-              clientSubView === 'orders' ? 'theme-primary-bg bg-[#15803d] text-white shadow-xs' : 'bg-[#f3f1ec] text-[#16261d] hover:bg-slate-200'
-            }"
-          >
-            <i class="fa-solid fa-receipt mr-1.5"></i> Meus Pedidos
-          </button>
-          <button
-            type="button"
-            id="c-subtab-feedback"
-            onclick="switchClientSubView('feedback')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition ${
-              clientSubView === 'feedback' ? 'theme-accent-bg bg-[#db2777] text-white shadow-xs' : 'bg-[#f3f1ec] text-[#16261d] hover:bg-slate-200'
-            }"
-          >
-            <i class="fa-solid fa-heart mr-1.5"></i> Sugestões &amp; Agradecimentos
-          </button>
-        `;
-        contextBadge.innerHTML = `<span>Modo Cliente • <strong>${session.email}</strong></span>`;
-        applyClientSubView();
-      }
-    }
-
-    /**
-     * Switches between Menu and My Orders inside Client mode.
-     */
-    function switchClientSubView(sub) {
-      clientSubView = sub;
-      renderShell();
-    }
-
-    /**
-     * Renders the active Client sub-view.
-     */
-    function applyClientSubView() {
-      const menuSec = document.getElementById('client-menu-section');
-      const ordersSec = document.getElementById('client-orders-section');
-      const feedbackSec = document.getElementById('client-feedback-section');
-
-      menuSec.classList.add('hidden');
-      ordersSec.classList.add('hidden');
-      feedbackSec.classList.add('hidden');
-
-      if (clientSubView === 'orders') {
-        ordersSec.classList.remove('hidden');
-        renderClientOrders();
-      } else if (clientSubView === 'feedback') {
-        feedbackSec.classList.remove('hidden');
-        renderClientFeedbackView();
-      } else {
-        menuSec.classList.remove('hidden');
-        renderClientPromoAndCorporate();
-        renderClientMenu();
-        renderCheckoutControls();
-        renderCart();
-      }
-    }
-
-    /**
-     * Renders admin-configured promo banner and active B2B corporate packages on the client menu.
-     */
-    function renderClientPromoAndCorporate() {
-      const promoBanner = document.getElementById('client-promo-banner');
-      const promoText = document.getElementById('client-promo-banner-text');
-      if (themeSettings.promoBanner && themeSettings.promoBanner.trim()) {
-        promoText.textContent = themeSettings.promoBanner.trim();
-        promoBanner.classList.remove('hidden');
-      } else {
-        promoBanner.classList.add('hidden');
-      }
-
-      const showcase = document.getElementById('client-corporate-showcase');
-      const cardsEl = document.getElementById('client-corporate-cards');
-      const visiblePkgs = corporatePackages.filter((p) => p.active && p.showOnClientMenu);
-
-      if (visiblePkgs.length === 0) {
-        showcase.classList.add('hidden');
-        return;
-      }
-
-      showcase.classList.remove('hidden');
-      cardsEl.innerHTML = visiblePkgs
-        .map(
-          (pkg) => `
-          <div class="border border-[#e5e2da] bg-[#faf9f6] rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-[#db2777]">${pkg.target}</span>
-              <h4 class="font-extrabold text-sm text-[#16261d] mt-1">${pkg.name}</h4>
-              <p class="text-xs font-bold text-slate-700 mt-0.5">${pkg.qtyLabel}</p>
-              <p class="text-[11px] text-slate-500 mt-1">${pkg.benefits}</p>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
-              <span class="font-extrabold text-sm text-[#15803d]">${formatBRL(pkg.price)}</span>
-              <button
-                type="button"
-                onclick="addCorporatePackageToCart('${pkg.id}')"
-                class="px-3 py-1.5 rounded-xl bg-[#16261d] hover:bg-[#15803d] text-white font-extrabold text-xs cursor-pointer transition"
-              >
-                + Adicionar Pacote
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    /**
-     * Adds an active corporate package directly to the client's cart.
-     */
-    function addCorporatePackageToCart(pkgId) {
-      const pkg = corporatePackages.find((p) => p.id === pkgId);
-      if (!pkg) return;
-      cart.push({
-        uid: 'cart-corp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
-        dishId: pkg.id,
-        name: pkg.name,
-        basePrice: Number(pkg.price),
-        unitPrice: Number(pkg.price),
-        qty: 1,
-        removed: [],
-        extras: [],
-        note: pkg.qtyLabel
-      });
-      renderCart();
-      renderShell();
-      showToast(`Pacote "${pkg.name}" adicionado ao carrinho!`);
-    }
-    }
-
-    /**
-     * Parses neighborhood fees string (e.g. "Ponta Aguda=7.00, Centro=8.00") into a map.
-     */
-    function parseNeighborhoodFees() {
-      const map = {};
-      const parts = String(storeSettings.neighborhoodFeesText || '').split(',');
-      parts.forEach((p) => {
-        const [rawName, rawFee] = p.split('=');
-        if (rawName && rawFee !== undefined) {
-          const cleanName = rawName.trim();
-          const numFee = parseFloat(rawFee.replace(',', '.').trim());
-          if (cleanName && !Number.isNaN(numFee)) {
-            map[cleanName] = numFee;
-          }
-        }
-      });
-      return map;
-    }
-
-    /**
-     * Renders category filter buttons and menu items for the Client.
-     */
-    function renderClientMenu() {
-      const categories = ['ALL', 'Marmitas & Caldos', 'Salgados 4L', 'Doces', 'Saladas', 'Sanduíches'];
-      const pillsEl = document.getElementById('client-category-pills');
-      pillsEl.innerHTML = categories
-        .map((cat) => {
-          const active = clientCategory === cat;
-          const label = cat === 'ALL' ? 'Todos os Itens' : cat;
-          return `
-            <button
-              type="button"
-              onclick="selectClientCategory('${cat}')"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
-                active ? 'bg-[#16261d] text-white' : 'bg-[#faf9f6] border border-[#e5e2da] text-[#16261d] hover:bg-emerald-50'
-              }"
-            >
-              ${label}
-            </button>
-          `;
-        })
-        .join('');
-
-      const query = (document.getElementById('client-menu-search')?.value || '').trim().toLowerCase();
-      const gridEl = document.getElementById('client-menu-items-grid');
-
-      const gridClass =
-        themeSettings.gridStyle === '3col'
-          ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3'
-          : themeSettings.gridStyle === 'list'
-            ? 'grid grid-cols-1 gap-2.5'
-            : 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-
-      const visibleCats = clientCategory === 'ALL' ? categories.slice(1) : [clientCategory];
-      let html = '';
-
-      visibleCats.forEach((cat) => {
-        const items = menuItems.filter((item) => {
-          if (item.category !== cat) return false;
-          if (!item.available) return false;
-          if (query) {
-            const hay = `${item.name} ${item.subtitle} ${item.category}`.toLowerCase();
-            if (!hay.includes(query)) return false;
-          }
-          return true;
-        });
-
-        if (items.length === 0) return;
-
-        html += `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 class="text-base sm:text-lg font-extrabold text-[#16261d] flex items-center gap-2">
-                <span class="theme-accent-bg w-2.5 h-2.5 rounded-full bg-[#db2777]"></span>
-                <span>${cat}</span>
-              </h3>
-              <span class="text-xs font-bold text-slate-500">${items.length} ${items.length === 1 ? 'item' : 'itens'}</span>
-            </div>
-            <div class="${gridClass}">
-              ${items
-                .map(
-                  (item) => `
-                  <div class="border ${item.highlight ? 'border-[#db2777] bg-pink-50/30' : 'border-[#e5e2da] bg-[#faf9f6]'} rounded-2xl p-3.5 flex flex-col justify-between gap-3 hover:border-[#15803d] transition">
-                    <div>
-                      <div class="flex items-start justify-between gap-2">
-                        <h4 class="font-extrabold text-sm text-[#16261d] leading-snug">${item.name}</h4>
-                        ${
-                          item.highlight
-                            ? '<span class="theme-accent-bg text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#db2777] text-white shrink-0">Popular</span>'
-                            : ''
-                        }
-                      </div>
-                      <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.subtitle || ''}</p>
-                    </div>
-
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                      <span class="theme-primary-text text-sm sm:text-base font-extrabold text-[#15803d]">${formatBRL(item.price)}</span>
-                      <div class="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onclick="openCustomizeModal('${item.id}')"
-                          class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-50 text-[#db2777] border border-pink-200 font-bold text-xs cursor-pointer transition"
-                          title="Adicionar ou retirar ingredientes"
-                        >
-                          <i class="fa-solid fa-sliders"></i>
-                        </button>
-                        <button
-                          type="button"
-                          onclick="addDirectItemToCart('${item.id}')"
-                          class="theme-dark-box px-3 py-1.5 rounded-xl bg-[#16261d] hover:bg-[#15803d] text-white font-extrabold text-xs cursor-pointer transition inline-flex items-center gap-1"
-                        >
-                          <i class="fa-solid fa-plus text-[10px]"></i> Pedir
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                `
-                )
-                .join('')}
-            </div>
-          </div>
-        `;
-      });
-
-      if (!html) {
-        html = '<div class="bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-sm text-slate-500">Nenhum item disponível corresponde ao filtro selecionado.</div>';
-      }
-
-      gridEl.innerHTML = html;
-    }
-
-    /**
-     * Updates selected category filter on the client menu.
-     */
-    function selectClientCategory(cat) {
-      clientCategory = cat;
-      renderClientMenu();
-    }
-
-    /**
-     * Opens the ingredient customization modal for a selected menu item.
-     */
-    function openCustomizeModal(dishId) {
-      const dish = menuItems.find((m) => m.id === dishId);
-      if (!dish) return;
-      customizingDishId = dishId;
-      modalRemovedIngredients = [];
-      modalSelectedExtras = [];
-
-      document.getElementById('cust-category-badge').textContent = dish.category;
-      document.getElementById('cust-dish-title').textContent = dish.name;
-      document.getElementById('cust-dish-subtitle').textContent = dish.subtitle || 'Personalize os ingredientes conforme sua preferência.';
-      document.getElementById('cust-notes-input').value = '';
-
-      const removables = dish.removable && dish.removable.length > 0
-        ? dish.removable
-        : (DEFAULT_REMOVABLES_BY_CAT[dish.category] || ['Cebola', 'Alho']);
-
-      const remSection = document.getElementById('cust-remove-section');
-      const remList = document.getElementById('cust-remove-list');
-      if (removables.length === 0) {
-        remSection.classList.add('hidden');
-      } else {
-        remSection.classList.remove('hidden');
-        remList.innerHTML = removables
-          .map(
-            (ing) => `
-            <button
-              type="button"
-              id="rem-btn-${encodeURIComponent(ing)}"
-              onclick="toggleModalRemoveIngredient('${ing.replace(/'/g, "\\'")}')"
-              class="px-3 py-1.5 rounded-xl border border-slate-300 bg-[#faf9f6] text-xs font-bold text-slate-700 cursor-pointer transition"
-            >
-              Sem ${ing}
-            </button>
-          `
-          )
-          .join('');
-      }
-
-      const extrasList = document.getElementById('cust-extras-list');
-      extrasList.innerHTML = extraIngredients
-        .map(
-          (ext) => `
-          <label class="flex items-center justify-between gap-2 bg-[#faf9f6] border border-[#e5e2da] rounded-xl px-3 py-2 text-xs cursor-pointer hover:border-[#15803d]">
-            <div class="flex items-center gap-2">
-              <input
-                type="checkbox"
-                onchange="toggleModalExtraIngredient('${ext.id}')"
-                class="w-4 h-4 text-[#15803d] rounded"
-              />
-              <span class="font-bold text-[#16261d]">+ ${ext.name}</span>
-            </div>
-            <span class="font-extrabold text-[#15803d]">+${formatBRL(ext.price)}</span>
-          </label>
-        `
-        )
-        .join('');
-
-      updateCustomizeModalPrice();
-      document.getElementById('customize-modal').classList.remove('hidden');
-    }
-
-    /**
-     * Closes the ingredient customization modal.
-     */
-    function closeCustomizeModal() {
-      document.getElementById('customize-modal').classList.add('hidden');
-      customizingDishId = null;
-    }
-
-    /**
-     * Toggles a removable ingredient inside the customization modal.
-     */
-    function toggleModalRemoveIngredient(ingName) {
-      const idx = modalRemovedIngredients.indexOf(ingName);
-      const btn = document.getElementById(`rem-btn-${encodeURIComponent(ingName)}`);
-      if (idx >= 0) {
-        modalRemovedIngredients.splice(idx, 1);
-        if (btn) btn.className = 'px-3 py-1.5 rounded-xl border border-slate-300 bg-[#faf9f6] text-xs font-bold text-slate-700 cursor-pointer transition';
-      } else {
-        modalRemovedIngredients.push(ingName);
-        if (btn) btn.className = 'px-3 py-1.5 rounded-xl border border-rose-500 bg-rose-100 text-xs font-extrabold text-rose-800 cursor-pointer transition';
-      }
-    }
-
-    /**
-     * Toggles an extra add-on ingredient inside the customization modal.
-     */
-    function toggleModalExtraIngredient(extId) {
-      const idx = modalSelectedExtras.indexOf(extId);
-      if (idx >= 0) {
-        modalSelectedExtras.splice(idx, 1);
-      } else {
-        modalSelectedExtras.push(extId);
-      }
-      updateCustomizeModalPrice();
-    }
-
-    /**
-     * Updates unit price preview inside the customization modal.
-     */
-    function updateCustomizeModalPrice() {
-      const dish = menuItems.find((m) => m.id === customizingDishId);
-      if (!dish) return;
-      const extrasSum = modalSelectedExtras.reduce((sum, id) => {
-        const ext = extraIngredients.find((e) => e.id === id);
-        return sum + (ext ? Number(ext.price) : 0);
-      }, 0);
-      document.getElementById('cust-total-price').textContent = formatBRL(Number(dish.price) + extrasSum);
-    }
-
-    /**
-     * Adds customized dish (with removed ingredients, extras, and notes) to the cart.
-     */
-    function confirmCustomizedItemToCart() {
-      const dish = menuItems.find((m) => m.id === customizingDishId);
-      if (!dish) return;
-      const note = document.getElementById('cust-notes-input').value.trim();
-      const chosenExtras = modalSelectedExtras
-        .map((id) => extraIngredients.find((e) => e.id === id))
-        .filter(Boolean)
-        .map((e) => ({ id: e.id, name: e.name, price: Number(e.price) }));
-
-      const extrasSum = chosenExtras.reduce((s, x) => s + x.price, 0);
-      const unitPrice = Number(dish.price) + extrasSum;
-
-      cart.push({
-        uid: 'cart-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        dishId: dish.id,
-        name: dish.name,
-        basePrice: Number(dish.price),
-        unitPrice,
-        qty: 1,
-        removed: [...modalRemovedIngredients],
-        extras: chosenExtras,
-        note
-      });
-
-      closeCustomizeModal();
-      renderCart();
-      renderShell();
-      showToast(`${dish.name} adicionado ao carrinho!`);
-    }
-
-    /**
-     * Adds a standard menu item directly to the cart without customization.
-     */
-    function addDirectItemToCart(dishId) {
-      const dish = menuItems.find((m) => m.id === dishId);
-      if (!dish) return;
-
-      const existing = cart.find(
-        (c) => c.dishId === dishId && (!c.removed || c.removed.length === 0) && (!c.extras || c.extras.length === 0) && !c.note
-      );
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          uid: 'cart-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          dishId: dish.id,
-          name: dish.name,
-          basePrice: Number(dish.price),
-          unitPrice: Number(dish.price),
-          qty: 1,
-          removed: [],
-          extras: [],
-          note: ''
-        });
-      }
-
-      renderCart();
-      renderShell();
-      showToast(`${dish.name} adicionado ao carrinho!`);
-    }
-
-    /**
-     * Adjusts quantity of a cart entry or removes it if quantity hits zero.
-     */
-    function updateCartItemQty(uid, delta) {
-      const idx = cart.findIndex((c) => c.uid === uid);
-      if (idx < 0) return;
-      const next = cart[idx].qty + delta;
-      if (next <= 0) {
-        cart.splice(idx, 1);
-      } else {
-        cart[idx].qty = next;
-      }
-      renderCart();
-      renderShell();
-    }
-
-    /**
-     * Clears all items from the client cart.
-     */
-    function clearCart() {
-      cart = [];
-      renderCart();
-      renderShell();
-      showToast('Carrinho esvaziado.');
-    }
-
-    /**
-     * Renders delivery mode options, Blumenau neighborhoods, and payment methods based on store settings.
-     */
-    function renderCheckoutControls() {
-      const delivBox = document.getElementById('delivery-mode-options');
-      const modes = [];
-      if (storeSettings.allowDelivery) modes.push('Entrega');
-      if (storeSettings.allowPickup) modes.push('Retirada');
-      if (modes.length === 0) modes.push('Entrega');
-
-      if (!modes.includes(selectedDeliveryMode)) {
-        selectedDeliveryMode = modes[0];
-      }
-
-      delivBox.innerHTML = modes
-        .map(
-          (m) => `
-          <button
-            type="button"
-            onclick="selectDeliveryMode('${m}')"
-            class="py-2.5 px-3 rounded-xl text-xs font-extrabold border cursor-pointer transition flex items-center justify-center gap-1.5 ${
-              selectedDeliveryMode === m
-                ? 'bg-[#16261d] text-white border-[#16261d]'
-                : 'bg-white text-[#16261d] border-slate-300 hover:bg-slate-50'
-            }"
-          >
-            <i class="fa-solid ${m === 'Entrega' ? 'fa-motorcycle' : 'fa-store'}"></i>
-            <span>${m}</span>
-          </button>
-        `
-        )
-        .join('');
-
-      document.getElementById('delivery-address-box').classList.toggle('hidden', selectedDeliveryMode !== 'Entrega');
-
-      const feeMap = parseNeighborhoodFees();
-      const neighSelect = document.getElementById('checkout-neighborhood');
-      const currentNeigh = neighSelect.value;
-      const neighNames = Object.keys(feeMap);
-      if (neighNames.length === 0) neighNames.push('Ponta Aguda', 'Vorstadt', 'Centro');
-
-      neighSelect.innerHTML = neighNames
-        .map((n) => `<option value="${n}">${n} (${formatBRL(feeMap[n] ?? storeSettings.defaultDeliveryFee)})</option>`)
-        .join('');
-      if (currentNeigh && neighNames.includes(currentNeigh)) {
-        neighSelect.value = currentNeigh;
-      }
-
-      const payBox = document.getElementById('payment-method-options');
-      const payMethods = [];
-      if (storeSettings.payPix) payMethods.push({ id: 'PIX', label: 'PIX', icon: 'fa-qrcode' });
-      if (storeSettings.payCard) payMethods.push({ id: 'Cartão', label: 'Cartão', icon: 'fa-credit-card' });
-      if (storeSettings.payCash) payMethods.push({ id: 'Dinheiro', label: 'Dinheiro', icon: 'fa-money-bill-wave' });
-      if (payMethods.length === 0) payMethods.push({ id: 'PIX', label: 'PIX', icon: 'fa-qrcode' });
-
-      if (!payMethods.some((p) => p.id === selectedPaymentMethod)) {
-        selectedPaymentMethod = payMethods[0].id;
-      }
-
-      payBox.innerHTML = payMethods
-        .map(
-          (pm) => `
-          <button
-            type="button"
-            onclick="selectPaymentMethod('${pm.id}')"
-            class="py-2 px-2 rounded-xl text-xs font-extrabold border cursor-pointer transition flex flex-col items-center gap-1 ${
-              selectedPaymentMethod === pm.id
-                ? 'bg-[#db2777] text-white border-[#db2777]'
-                : 'bg-white text-[#16261d] border-slate-300 hover:bg-pink-50'
-            }"
-          >
-            <i class="fa-solid ${pm.icon}"></i>
-            <span>${pm.label}</span>
-          </button>
-        `
-        )
-        .join('');
-
-      renderPaymentDetails();
-      updateCheckoutTotals();
-    }
-
-    function selectDeliveryMode(mode) {
-      selectedDeliveryMode = mode;
-      renderCheckoutControls();
-    }
-
-    function selectPaymentMethod(method) {
-      selectedPaymentMethod = method;
-      renderCheckoutControls();
-    }
-
-    function renderPaymentDetails() {
-      const box = document.getElementById('payment-details-box');
-      if (selectedPaymentMethod === 'PIX') {
-        box.innerHTML = `
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-emerald-950">
-            <span class="font-bold block">Pagamento via PIX:</span>
-            <span>${storeSettings.pixKey || 'Chave informada no WhatsApp'}</span>
-          </div>
-        `;
-      } else if (selectedPaymentMethod === 'Cartão') {
-        box.innerHTML = `
-          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-sky-950">
-            <span class="font-bold">Cartão (Crédito / Débito):</span> Pagamento na entrega ou retirada.
-          </div>
-        `;
-      } else {
-        box.innerHTML = `
-          <div>
-            <label for="checkout-change-for" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
-              Precisa de troco para quanto?
-            </label>
-            <input
-              type="text"
-              id="checkout-change-for"
-              value="${cashChangeValue}"
-              oninput="cashChangeValue = this.value"
-              placeholder="Ex.: R$ 100,00 ou Não precisa"
-              class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white"
-            />
-          </div>
-        `;
-      }
-    }
-
-    /**
-     * Calculates subtotal, delivery fee, and total for the client checkout summary.
-     */
-    function getCheckoutCalculation() {
-      const subtotal = cart.reduce((sum, item) => sum + Number(item.unitPrice) * Number(item.qty), 0);
-      let deliveryFee = 0;
-      if (cart.length > 0 && selectedDeliveryMode === 'Entrega') {
-        const feeMap = parseNeighborhoodFees();
-        const neigh = document.getElementById('checkout-neighborhood')?.value || '';
-        deliveryFee = feeMap[neigh] ?? Number(storeSettings.defaultDeliveryFee || 0);
-      }
-      return { subtotal, deliveryFee, total: subtotal + deliveryFee };
-    }
-
-    /**
-     * Updates checkout summary DOM labels and minimum order warning.
-     */
-    function updateCheckoutTotals() {
-      const { subtotal, deliveryFee, total } = getCheckoutCalculation();
-      document.getElementById('summary-subtotal').textContent = formatBRL(subtotal);
-      document.getElementById('summary-delivery-fee').textContent = formatBRL(deliveryFee);
-      document.getElementById('summary-total').textContent = formatBRL(total);
-
-      const warnEl = document.getElementById('summary-min-order-warning');
-      const minOrder = Number(storeSettings.minOrderAmount || 0);
-      if (cart.length > 0 && minOrder > 0 && subtotal < minOrder) {
-        warnEl.textContent = `Pedido mínimo para envio: ${formatBRL(minOrder)} (faltam ${formatBRL(minOrder - subtotal)}).`;
-        warnEl.classList.remove('hidden');
-      } else {
-        warnEl.classList.add('hidden');
-      }
-    }
-
-    /**
-     * Renders cart items inside the client checkout panel.
-     */
-    function renderCart() {
-      const container = document.getElementById('cart-items-container');
-      if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-6 border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500">
-            Seu carrinho está vazio. Escolha itens no menu ao lado!
-          </div>
-        `;
-        updateCheckoutTotals();
-        return;
-      }
-
-      container.innerHTML = cart
-        .map((item) => {
-          const remText = item.removed && item.removed.length > 0 ? `Sem: ${item.removed.join(', ')}` : '';
-          const extText = item.extras && item.extras.length > 0 ? `+ ${item.extras.map((e) => e.name).join(', ')}` : '';
-          const details = [remText, extText, item.note ? `Obs.: ${item.note}` : ''].filter(Boolean).join(' • ');
-
-          return `
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-xl p-3 space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-extrabold text-xs sm:text-sm text-[#16261d]">${item.qty}x ${item.name}</div>
-                  ${details ? `<p class="text-[11px] text-[#db2777] font-medium leading-snug mt-0.5">${details}</p>` : ''}
-                </div>
-                <span class="font-extrabold text-xs sm:text-sm text-[#15803d] shrink-0">${formatBRL(item.unitPrice * item.qty)}</span>
-              </div>
-              <div class="flex items-center justify-end gap-1.5">
-                <button
-                  type="button"
-                  onclick="updateCartItemQty('${item.uid}', -1)"
-                  class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-slate-700 cursor-pointer"
-                >-</button>
-                <span class="text-xs font-extrabold px-1">${item.qty}</span>
-                <button
-                  type="button"
-                  onclick="updateCartItemQty('${item.uid}', 1)"
-                  class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-extrabold text-[#15803d] cursor-pointer"
-                >+</button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      updateCheckoutTotals();
-    }
-
-    /**
-     * Submits the client order to local order history and optionally opens WhatsApp with formatted order summary.
-     */
-    function submitClientOrder(openWhatsApp) {
-      if (cart.length === 0) {
-        showToast('Adicione pelo menos um item ao carrinho antes de finalizar.', true);
-        return;
-      }
-
-      const { subtotal, deliveryFee, total } = getCheckoutCalculation();
-      const minOrder = Number(storeSettings.minOrderAmount || 0);
-      if (minOrder > 0 && subtotal < minOrder) {
-        showToast(`O pedido mínimo configurado é de ${formatBRL(minOrder)}.`, true);
-        return;
-      }
-
-      const neighborhood = selectedDeliveryMode === 'Entrega'
-        ? (document.getElementById('checkout-neighborhood')?.value || 'Blumenau')
-        : 'Retirada no Local';
-      const address = selectedDeliveryMode === 'Entrega'
-        ? (document.getElementById('checkout-address')?.value.trim() || '')
-        : 'Retirada combinada com a loja';
-
-      if (selectedDeliveryMode === 'Entrega' && !address) {
-        showToast('Informe o endereço completo para entrega.', true);
-        return;
-      }
-
-      const newOrder = {
-        id: 'PED-' + String(Math.floor(1000 + Math.random() * 9000)),
-        createdAt: new Date().toLocaleString('pt-BR'),
-        customerName: session.name,
-        customerEmail: session.email,
-        customerPhone: session.phone || '',
-        deliveryMode: selectedDeliveryMode,
-        neighborhood,
-        address,
-        paymentMethod: selectedPaymentMethod,
-        changeFor: selectedPaymentMethod === 'Dinheiro' ? cashChangeValue : '',
-        status: 'Novo',
-        subtotal,
-        deliveryFee,
-        total,
-        items: JSON.parse(JSON.stringify(cart))
-      };
-
-      orders.unshift(newOrder);
-      writeStorage(KEYS.ORDERS, orders);
-
-      if (openWhatsApp) {
-        const waNumber = String(storeSettings.whatsappNumber || '47999999999').replace(/\D/g, '');
-        const fullWa = waNumber.startsWith('55') ? waNumber : `55${waNumber}`;
-        const msg = formatOrderWhatsAppText(newOrder);
-        window.open(`https://wa.me/${fullWa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      }
-
-      cart = [];
-      cashChangeValue = '';
-      renderCart();
-      renderShell();
-      showToast(`Pedido ${newOrder.id} registrado com sucesso!`);
-    }
-
-    /**
-     * Formats an order into a clear WhatsApp message.
-     */
-    function formatOrderWhatsAppText(ord) {
-      const itemLines = ord.items
-        .map((it) => {
-          const rem = it.removed && it.removed.length ? ` [Sem: ${it.removed.join(', ')}]` : '';
-          const ext = it.extras && it.extras.length ? ` [+ ${it.extras.map((e) => e.name).join(', ')}]` : '';
-          const obs = it.note ? ` (Obs: ${it.note})` : '';
-          return `• ${it.qty}x ${it.name}${rem}${ext}${obs} — ${formatBRL(it.unitPrice * it.qty)}`;
-        })
-        .join('\n');
-
-      const addrLine = ord.deliveryMode === 'Entrega'
-        ? `📍 *Entrega:* ${ord.address} (${ord.neighborhood})`
-        : `🏪 *Recebimento:* Retirada no local`;
-
-      const payLine = ord.paymentMethod === 'Dinheiro' && ord.changeFor
-        ? `💳 *Pagamento:* Dinheiro (Troco para ${ord.changeFor})`
-        : `💳 *Pagamento:* ${ord.paymentMethod}`;
-
-      return `🥗 *NOVO PEDIDO — MARMITAS FIT DA NANDA* (${ord.id})\n👤 *Cliente:* ${ord.customerName} (${ord.customerPhone || ord.customerEmail})\n\n${itemLines}\n\nSubtotal: ${formatBRL(ord.subtotal)}\nTaxa de entrega: ${formatBRL(ord.deliveryFee)}\n*TOTAL: ${formatBRL(ord.total)}*\n\n${addrLine}\n${payLine}`;
-    }
-
-    /**
-     * Renders orders belonging to the logged-in client.
-     */
-    function renderClientOrders() {
-      const listEl = document.getElementById('client-orders-list');
-      const mine = orders.filter((o) => o.customerEmail.toLowerCase() === session.email.toLowerCase());
-
-      if (mine.length === 0) {
-        listEl.innerHTML = '<div class="col-span-full bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-sm text-slate-500">Você ainda não realizou nenhum pedido neste navegador.</div>';
-        return;
-      }
-
-      listEl.innerHTML = mine
-        .map(
-          (ord) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm space-y-3">
-            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <div>
-                <span class="text-xs font-extrabold text-[#db2777]">${ord.id}</span>
-                <h3 class="font-extrabold text-sm text-[#16261d]">${ord.createdAt}</h3>
-              </div>
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-[#15803d]">${ord.status}</span>
-            </div>
-            <ul class="text-xs text-slate-700 space-y-1">
-              ${ord.items.map((i) => `<li>• ${i.qty}x ${i.name} (${formatBRL(i.unitPrice * i.qty)})</li>`).join('')}
-            </ul>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <span class="text-slate-500">${ord.deliveryMode} • ${ord.paymentMethod}</span>
-              <span class="font-extrabold text-sm text-[#16261d]">Total: ${formatBRL(ord.total)}</span>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    // =========================================================================
-    // CLIENT FEEDBACK (SUGESTÕES & AGRADECIMENTOS)
-    // =========================================================================
-
-    function setFeedbackRating(stars) {
-      clientFeedbackRating = stars;
-      const labels = {
-        1: '1/5 Precisa melhorar',
-        2: '2/5 Regular',
-        3: '3/5 Bom',
-        4: '4/5 Muito bom!',
-        5: '5/5 Excelente!'
-      };
-      document.getElementById('fb-rating-label').textContent = labels[stars] || '5/5';
-      document.querySelectorAll('.fb-star-btn').forEach((btn) => {
-        const val = Number(btn.getAttribute('data-star'));
-        btn.className = val <= stars
-          ? 'fb-star-btn w-9 h-9 rounded-xl bg-amber-100 text-amber-500 text-base cursor-pointer transition'
-          : 'fb-star-btn w-9 h-9 rounded-xl bg-slate-100 text-slate-400 text-base cursor-pointer transition';
-      });
-    }
-
-    function submitClientFeedback(e) {
-      e.preventDefault();
-      const type = document.getElementById('fb-type').value;
-      const message = document.getElementById('fb-message').value.trim();
-      if (!message) return;
-
-      const entry = {
-        id: 'fb-' + Date.now(),
-        createdAt: new Date().toLocaleDateString('pt-BR'),
-        authorName: session.name,
-        authorEmail: session.email,
-        type,
-        rating: clientFeedbackRating,
-        message,
-        approvedPublic: type === 'Agradecimento / Elogio',
-        adminReply: ''
-      };
-
-      feedbacks.unshift(entry);
-      writeStorage(KEYS.FEEDBACKS, feedbacks);
-      document.getElementById('fb-message').value = '';
-      setFeedbackRating(5);
-      renderClientFeedbackView();
-      showToast('Obrigado! Sua mensagem foi enviada para a Nanda.');
-    }
-
-    function renderClientFeedbackView() {
-      const mine = feedbacks.filter((f) => f.authorEmail.toLowerCase() === session.email.toLowerCase());
-      document.getElementById('client-my-fb-count').textContent = `${mine.length} ${mine.length === 1 ? 'enviada' : 'enviadas'}`;
-
-      const myListEl = document.getElementById('client-my-feedbacks-list');
-      if (mine.length === 0) {
-        myListEl.innerHTML = '<p class="text-xs text-slate-500 py-3">Você ainda não enviou sugestões ou agradecimentos.</p>';
-      } else {
-        myListEl.innerHTML = mine
-          .map(
-            (f) => `
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-xl p-3.5 space-y-1.5 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold text-[#db2777]">${f.type}</span>
-                <span class="text-amber-500 font-bold">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)} • ${f.createdAt}</span>
-              </div>
-              <p class="text-slate-700 leading-relaxed">${f.message}</p>
-              ${
-                f.adminReply
-                  ? `<div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-emerald-950 mt-1">
-                      <strong class="block text-[11px] text-[#15803d]">Resposta da Nanda:</strong>
-                      <span>${f.adminReply}</span>
-                    </div>`
-                  : '<span class="text-[11px] text-slate-400 italic block">Aguardando resposta da equipe</span>'
-              }
-            </div>
-          `
-          )
-          .join('');
-      }
-
-      const wallCard = document.getElementById('client-public-wall-card');
-      const wallList = document.getElementById('client-public-wall-list');
-      if (!themeSettings.showPublicWall) {
-        wallCard.classList.add('hidden');
-        return;
-      }
-      wallCard.classList.remove('hidden');
-
-      const publicItems = feedbacks.filter((f) => f.approvedPublic);
-      if (publicItems.length === 0) {
-        wallList.innerHTML = '<p class="col-span-full text-xs text-slate-500">Nenhum depoimento publicado no mural ainda.</p>';
-      } else {
-        wallList.innerHTML = publicItems
-          .map(
-            (f) => `
-            <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-2xl p-3.5 space-y-1.5 text-xs">
-              <div class="flex items-center justify-between">
-                <strong class="text-[#16261d]">${f.authorName}</strong>
-                <span class="text-amber-500">${'★'.repeat(f.rating)}</span>
-              </div>
-              <p class="text-slate-600 leading-relaxed">"${f.message}"</p>
-              ${f.adminReply ? `<p class="text-[11px] text-[#15803d] font-semibold">↳ Nanda: ${f.adminReply}</p>` : ''}
-            </div>
-          `
-          )
-          .join('');
-      }
-    }
-
-    // =========================================================================
-    // ADMINISTRATOR PANEL FUNCTIONS
-    // =========================================================================
-
+// ... existing code ...
     function switchAdminTab(tab) {
       adminSubTab = tab;
       ['orders', 'corporate', 'menu', 'marketing', 'layout', 'feedbacks', 'settings', 'users'].forEach((t) => {
@@ -2758,786 +817,11 @@
             : 'admin-subtab px-3.5 py-2 rounded-xl text-xs font-bold text-[#16261d] hover:bg-slate-100 cursor-pointer transition';
         }
       });
-      renderAdminView();
+      renderShell();
     }
-
-    function renderAdminView() {
-      const revenue = orders
-        .filter((o) => o.status !== 'Cancelado')
-        .reduce((sum, o) => sum + Number(o.total || 0), 0);
-      document.getElementById('admin-kpi-orders').textContent = orders.length;
-      document.getElementById('admin-kpi-revenue').textContent = formatBRL(revenue);
-      document.getElementById('admin-kpi-items').textContent = `${corporatePackages.length} B2B / ${menuItems.length} itens`;
-      document.getElementById('admin-kpi-users').textContent = `${feedbacks.length} msgs / ${users.length} contas`;
-
-      if (adminSubTab === 'orders') renderAdminOrders();
-      if (adminSubTab === 'corporate') renderAdminCorporatePackages();
-      if (adminSubTab === 'menu') renderAdminMenuManager();
-      if (adminSubTab === 'marketing') initMarketingTab();
-      if (adminSubTab === 'layout') loadLayoutSettingsForm();
-      if (adminSubTab === 'feedbacks') renderAdminFeedbacks();
-      if (adminSubTab === 'settings') loadSettingsForm();
-      if (adminSubTab === 'users') renderAdminUsers();
-    }
-
-    // --- CORPORATE PACKAGES (PACOTES PARA EMPRESAS) ---
-    function renderAdminCorporatePackages() {
-      const container = document.getElementById('admin-corporate-list');
-      if (corporatePackages.length === 0) {
-        container.innerHTML = '<div class="col-span-full bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-sm text-slate-500">Nenhum pacote empresarial cadastrado.</div>';
-        return;
-      }
-
-      container.innerHTML = corporatePackages
-        .map(
-          (pkg) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-                <span class="text-[#db2777] uppercase">${pkg.target}</span>
-                <span class="px-2 py-0.5 rounded-full ${pkg.active ? 'bg-emerald-100 text-[#15803d]' : 'bg-rose-100 text-rose-700'}">
-                  ${pkg.active ? 'Ativo' : 'Pausado'}
-                </span>
-              </div>
-              <h4 class="font-extrabold text-base text-[#16261d] mt-1">${pkg.name}</h4>
-              <p class="text-xs font-bold text-slate-700 mt-0.5">${pkg.qtyLabel}</p>
-              <p class="text-xs text-slate-500 mt-1">${pkg.benefits}</p>
-            </div>
-
-            <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
-              <span class="font-extrabold text-base text-[#15803d]">${formatBRL(pkg.price)}</span>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="useCorporatePackageInProposal('${pkg.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#15803d] cursor-pointer"
-                  title="Gerar proposta WhatsApp deste pacote"
-                >
-                  <i class="fa-brands fa-whatsapp"></i> Proposta
-                </button>
-                <button
-                  type="button"
-                  onclick="editCorporatePackage('${pkg.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-xs font-bold text-[#db2777] cursor-pointer"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteCorporatePackage('${pkg.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 cursor-pointer"
-                >
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function saveCorporatePackage(e) {
-      e.preventDefault();
-      const editId = document.getElementById('corp-edit-id').value;
-      const name = document.getElementById('corp-name').value.trim();
-      const target = document.getElementById('corp-target').value;
-      const price = parseFloat(document.getElementById('corp-price').value) || 0;
-      const qtyLabel = document.getElementById('corp-qty-label').value.trim();
-      const benefits = document.getElementById('corp-benefits').value.trim();
-      const active = document.getElementById('corp-active').checked;
-      const showOnClientMenu = document.getElementById('corp-show-client').checked;
-
-      if (editId) {
-        const idx = corporatePackages.findIndex((p) => p.id === editId);
-        if (idx >= 0) {
-          corporatePackages[idx] = { ...corporatePackages[idx], name, target, price, qtyLabel, benefits, active, showOnClientMenu };
-          showToast(`Pacote "${name}" atualizado!`);
-        }
-      } else {
-        corporatePackages.unshift({
-          id: 'corp-' + Date.now(),
-          name,
-          target,
-          price,
-          qtyLabel,
-          benefits,
-          active,
-          showOnClientMenu
-        });
-        showToast(`Pacote empresarial "${name}" criado!`);
-      }
-
-      writeStorage(KEYS.CORPORATE, corporatePackages);
-      resetCorporatePackageForm();
-      renderAdminView();
-    }
-
-    function editCorporatePackage(id) {
-      const pkg = corporatePackages.find((p) => p.id === id);
-      if (!pkg) return;
-      document.getElementById('corp-edit-id').value = pkg.id;
-      document.getElementById('corp-name').value = pkg.name;
-      document.getElementById('corp-target').value = pkg.target;
-      document.getElementById('corp-price').value = pkg.price;
-      document.getElementById('corp-qty-label').value = pkg.qtyLabel;
-      document.getElementById('corp-benefits').value = pkg.benefits;
-      document.getElementById('corp-active').checked = Boolean(pkg.active);
-      document.getElementById('corp-show-client').checked = Boolean(pkg.showOnClientMenu);
-      document.getElementById('corp-form-title').textContent = `Editando: ${pkg.name}`;
-      document.getElementById('admin-corp-form').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function resetCorporatePackageForm() {
-      document.getElementById('corp-edit-id').value = '';
-      document.getElementById('corp-name').value = '';
-      document.getElementById('corp-price').value = '';
-      document.getElementById('corp-qty-label').value = '';
-      document.getElementById('corp-benefits').value = '';
-      document.getElementById('corp-active').checked = true;
-      document.getElementById('corp-show-client').checked = true;
-      document.getElementById('corp-form-title').textContent = 'Criar / Editar Pacote para Empresas & Academias';
-    }
-
-    function deleteCorporatePackage(id) {
-      corporatePackages = corporatePackages.filter((p) => p.id !== id);
-      writeStorage(KEYS.CORPORATE, corporatePackages);
-      renderAdminView();
-      showToast('Pacote empresarial removido.');
-    }
-
-    function useCorporatePackageInProposal(pkgId) {
-      switchAdminTab('marketing');
-      const sel = document.getElementById('mkt-package-select');
-      if (sel) sel.value = pkgId;
-      document.getElementById('mkt-mode').value = 'proposta-empresa';
-      generateMarketingMessage();
-    }
-
-    // --- PROPOSALS & PROPAGANDAS WITH WHATSAPP ---
-    function initMarketingTab() {
-      const sel = document.getElementById('mkt-package-select');
-      const currentVal = sel.value;
-      sel.innerHTML = corporatePackages
-        .map((p) => `<option value="${p.id}">${p.name} (${formatBRL(p.price)})</option>`)
-        .join('');
-      if (currentVal && corporatePackages.some((p) => p.id === currentVal)) {
-        sel.value = currentVal;
-      }
-      if (!document.getElementById('mkt-generated-text').value.trim()) {
-        generateMarketingMessage();
-      }
-      renderSavedCampaigns();
-    }
-
-    function generateMarketingMessage() {
-      const mode = document.getElementById('mkt-mode').value;
-      const pkgId = document.getElementById('mkt-package-select').value;
-      const pkg = corporatePackages.find((p) => p.id === pkgId) || corporatePackages[0];
-      const targetName = document.getElementById('mkt-target-name').value.trim();
-      const bonus = document.getElementById('mkt-bonus').value.trim();
-      const greeting = targetName ? `Olá, equipe da *${targetName}*! Tudo bem?` : 'Olá, tudo bem?';
-
-      let text = '';
-      if (mode === 'proposta-empresa') {
-        text = `${greeting} Sou da *${themeSettings.brandName || 'Marmitas Fit da Nanda'}* 🥗\n\nPreparamos uma proposta corporativa especial para facilitar o almoço da equipe sem perda de tempo na correria do dia a dia:\n\n📦 *${pkg ? pkg.name : 'Pacote Corporativo Fit'}*\n• Composição: ${pkg ? pkg.qtyLabel : '10 marmitas fit semanais'}\n• Investimento: *${pkg ? formatBRL(pkg.price) : 'R$ 149,00'}*\n• Benefícios: ${pkg ? pkg.benefits : 'Entrega programada em Blumenau'}\n${bonus ? `\n🎁 *Condição Especial:* ${bonus}\n` : ''}\nPodemos agendar uma entrega teste esta semana?`;
-      } else if (mode === 'proposta-academia') {
-        text = `${greeting} Sou da *${themeSettings.brandName || 'Marmitas Fit da Nanda'}* 👋\n\nSabemos que o treino entrega resultado, mas muitos alunos desanimam por falta de rotina alimentar fora da academia. Queremos fechar uma parceria sem custo e sem trabalho para a recepção:\n\n🏋️ *${pkg ? pkg.name : 'Combo Academia VIP 20 Itens'}*\n• Detalhes: ${pkg ? pkg.qtyLabel : '20 itens semanais fit'}\n• Valor VIP alunos: *${pkg ? formatBRL(pkg.price) : 'R$ 229,90'}*\n${bonus ? `• Bônus parceria: ${bonus}\n` : ''}\nPosso deixar umas marmitas de degustação para os professores avaliarem?`;
-      } else if (mode === 'propaganda-eventos') {
-        text = `🥧 *ENCOMENDAS PARA REUNIÕES & EVENTOS — ${(themeSettings.brandName || 'MARMITAS FIT DA NANDA').toUpperCase()}*\n\nVai fazer aniversário na empresa, coffee break ou reunião em família? Confira nossas bandejas de 4 Litros:\n• Lasanha de Frango (4L): R$ 90,00 | Carne (4L): R$ 92,00\n• Pão Quente / Pão Picante (4L): a partir de R$ 70,00\n• Pastelão Vegano (4L): R$ 50,00\n• Torta de Bolacha (4L): R$ 100,00 | Bolos Caseiros: R$ 25,00\n\nFaça sua encomenda pelo WhatsApp e garanta tudo fresquinho!`;
-      } else if (mode === 'propaganda-relampago') {
-        text = `🔥 *OFERTA RELÂMPAGO — ${(themeSettings.brandName || 'MARMITAS FIT DA NANDA').toUpperCase()}* 🔥\n\n${targetName ? `Especial para *${targetName}*: ` : ''}Garanta suas refeições leves da semana com condição imperdível!\n• Marmitas Fit 250g: R$ 15,50 | 500g: R$ 23,50\n• Sanduíches Naturais a partir de R$ 10,00\n${bonus ? `\n✨ *Vantagem:* ${bonus}\n` : ''}\nResponda esta mensagem para reservar os últimos horários de entrega de hoje!`;
-      } else {
-        text = `🥗 *CARDÁPIO DA SEMANA — ${(themeSettings.brandName || 'MARMITAS FIT DA NANDA').toUpperCase()}*\n\nRefeições artesanais, leves e prontas para facilitar a sua semana em Blumenau:\n• Marmitas Fit (250g / 400g / 500g)\n• Canjas, Sopas e Caldos (500mL)\n• Saladas de Frutas & In Natura\n• Sanduíches Naturais frescos\n• ${pkg ? `${pkg.name} por ${formatBRL(pkg.price)}` : 'Combo Semanal 20 Itens por R$ 229,90'}\n\nPeça pelo nosso Menu Inteligente e personalize seus ingredientes!`;
-      }
-
-      document.getElementById('mkt-generated-text').value = text;
-    }
-
-    function launchMarketingWhatsApp() {
-      const text = document.getElementById('mkt-generated-text').value.trim();
-      if (!text) {
-        showToast('Escreva ou gere um texto antes de abrir o WhatsApp.', true);
-        return;
-      }
-      const rawPhone = document.getElementById('mkt-target-phone').value.replace(/\D/g, '');
-      const url = rawPhone
-        ? `https://wa.me/${rawPhone.startsWith('55') ? rawPhone : '55' + rawPhone}?text=${encodeURIComponent(text)}`
-        : `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank', 'noopener');
-      showToast('Abrindo WhatsApp com sua proposta/propaganda!');
-    }
-
-    function saveMarketingTemplate() {
-      const text = document.getElementById('mkt-generated-text').value.trim();
-      if (!text) return;
-      const modeSel = document.getElementById('mkt-mode');
-      const label = modeSel.options[modeSel.selectedIndex]?.text || 'Campanha';
-      const target = document.getElementById('mkt-target-name').value.trim();
-      savedCampaigns.unshift({
-        id: 'cmp-' + Date.now(),
-        title: target ? `${label} — ${target}` : `${label} (${new Date().toLocaleDateString('pt-BR')})`,
-        text
-      });
-      writeStorage(KEYS.CAMPAIGNS, savedCampaigns);
-      renderSavedCampaigns();
-      showToast('Modelo salvo na biblioteca de campanhas!');
-    }
-
-    function renderSavedCampaigns() {
-      const container = document.getElementById('admin-saved-campaigns-list');
-      if (savedCampaigns.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-500">Nenhum modelo salvo ainda.</p>';
-        return;
-      }
-      container.innerHTML = savedCampaigns
-        .map(
-          (cmp) => `
-          <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-xl p-3 space-y-2 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <strong class="text-[#16261d]">${cmp.title}</strong>
-              <button type="button" onclick="deleteSavedCampaign('${cmp.id}')" class="text-rose-600 hover:text-rose-800 cursor-pointer">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-            <p class="text-slate-600 line-clamp-2 whitespace-pre-line">${cmp.text}</p>
-            <div class="flex gap-2">
-              <button
-                type="button"
-                onclick="document.getElementById('mkt-generated-text').value = savedCampaigns.find(x=>x.id==='${cmp.id}').text; showToast('Modelo carregado no editor!');"
-                class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 cursor-pointer"
-              >
-                Carregar no Editor
-              </button>
-              <button
-                type="button"
-                onclick="window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(savedCampaigns.find(x=>x.id==='${cmp.id}').text), '_blank', 'noopener')"
-                class="px-2.5 py-1 rounded-lg bg-[#15803d] text-white font-bold cursor-pointer"
-              >
-                <i class="fa-brands fa-whatsapp mr-1"></i> Disparar
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function deleteSavedCampaign(id) {
-      savedCampaigns = savedCampaigns.filter((c) => c.id !== id);
-      writeStorage(KEYS.CAMPAIGNS, savedCampaigns);
-      renderSavedCampaigns();
-      showToast('Modelo removido.');
-    }
-
-    // --- LAYOUT & VISUAL CUSTOMIZATION ---
-    function loadLayoutSettingsForm() {
-      document.getElementById('ly-dark').value = themeSettings.darkColor || '#16261d';
-      document.getElementById('ly-primary').value = themeSettings.primaryColor || '#15803d';
-      document.getElementById('ly-accent').value = themeSettings.accentColor || '#db2777';
-      document.getElementById('ly-bg').value = themeSettings.bgColor || '#faf9f6';
-      document.getElementById('ly-grid-style').value = themeSettings.gridStyle || '2col';
-      document.getElementById('ly-brand-name').value = themeSettings.brandName || 'Marmitas Fit da Nanda';
-      document.getElementById('ly-brand-subtitle').value = themeSettings.brandSubtitle || '';
-      document.getElementById('ly-promo-banner').value = themeSettings.promoBanner || '';
-      document.getElementById('ly-show-wall').checked = Boolean(themeSettings.showPublicWall);
-    }
-
-    function applyThemePreset(dark, primary, accent, bg) {
-      document.getElementById('ly-dark').value = dark;
-      document.getElementById('ly-primary').value = primary;
-      document.getElementById('ly-accent').value = accent;
-      document.getElementById('ly-bg').value = bg;
-      themeSettings = { ...themeSettings, darkColor: dark, primaryColor: primary, accentColor: accent, bgColor: bg };
-      applyVisualThemeToDocument();
-      showToast('Pré-visualização de paleta aplicada! Clique em Salvar para fixar.');
-    }
-
-    function saveThemeAndLayout(e) {
-      e.preventDefault();
-      themeSettings = {
-        darkColor: document.getElementById('ly-dark').value,
-        primaryColor: document.getElementById('ly-primary').value,
-        accentColor: document.getElementById('ly-accent').value,
-        bgColor: document.getElementById('ly-bg').value,
-        gridStyle: document.getElementById('ly-grid-style').value,
-        brandName: document.getElementById('ly-brand-name').value.trim() || 'Marmitas Fit da Nanda',
-        brandSubtitle: document.getElementById('ly-brand-subtitle').value.trim(),
-        promoBanner: document.getElementById('ly-promo-banner').value.trim(),
-        showPublicWall: document.getElementById('ly-show-wall').checked
-      };
-      writeStorage(KEYS.THEME, themeSettings);
-      applyVisualThemeToDocument();
-      showToast('Layout, cores e textos atualizados com sucesso!');
-    }
-
-    // --- ADMIN FEEDBACKS & PUBLIC WALL ---
-    function renderAdminFeedbacks() {
-      const container = document.getElementById('admin-feedbacks-list');
-      if (feedbacks.length === 0) {
-        container.innerHTML = '<div class="col-span-full bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-sm text-slate-500">Nenhuma sugestão ou agradecimento recebido ainda.</div>';
-        return;
-      }
-
-      container.innerHTML = feedbacks
-        .map(
-          (f) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-extrabold uppercase text-[#db2777]">${f.type}</span>
-                <h4 class="font-extrabold text-sm text-[#16261d]">${f.authorName} <span class="text-xs font-normal text-slate-400">(${f.createdAt})</span></h4>
-                <span class="text-xs text-amber-500 font-bold">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="toggleFeedbackPublicWall('${f.id}')"
-                  class="px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer ${
-                    f.approvedPublic ? 'bg-emerald-100 text-[#15803d]' : 'bg-slate-100 text-slate-600'
-                  }"
-                >
-                  ${f.approvedPublic ? 'Visível no Mural' : 'Oculto do Mural'}
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteFeedbackEntry('${f.id}')"
-                  class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold cursor-pointer"
-                >
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
-
-            <p class="text-xs text-slate-700 bg-[#faf9f6] p-3 rounded-xl border border-[#e5e2da] leading-relaxed">${f.message}</p>
-
-            <div class="flex items-center gap-2">
-              <input
-                type="text"
-                id="reply-input-${f.id}"
-                value="${(f.adminReply || '').replace(/"/g, '&quot;')}"
-                placeholder="Escrever resposta da Nanda para o cliente..."
-                class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs"
-              />
-              <button
-                type="button"
-                onclick="saveFeedbackReply('${f.id}')"
-                class="px-3 py-1.5 rounded-xl bg-[#15803d] text-white text-xs font-bold cursor-pointer"
-              >
-                Responder
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function toggleFeedbackPublicWall(id) {
-      const item = feedbacks.find((f) => f.id === id);
-      if (!item) return;
-      item.approvedPublic = !item.approvedPublic;
-      writeStorage(KEYS.FEEDBACKS, feedbacks);
-      renderAdminFeedbacks();
-      showToast(item.approvedPublic ? 'Mensagem destacada no Mural Público!' : 'Mensagem ocultada do Mural.');
-    }
-
-    function saveFeedbackReply(id) {
-      const item = feedbacks.find((f) => f.id === id);
-      const input = document.getElementById(`reply-input-${id}`);
-      if (!item || !input) return;
-      item.adminReply = input.value.trim();
-      writeStorage(KEYS.FEEDBACKS, feedbacks);
-      renderAdminFeedbacks();
-      showToast('Resposta salva para o cliente!');
-    }
-
-    function deleteFeedbackEntry(id) {
-      feedbacks = feedbacks.filter((f) => f.id !== id);
-      writeStorage(KEYS.FEEDBACKS, feedbacks);
-      renderAdminFeedbacks();
-      showToast('Mensagem excluída.');
-    }
-
-    function renderAdminView() {
-      const revenue = orders
-        .filter((o) => o.status !== 'Cancelado')
-        .reduce((sum, o) => sum + Number(o.total || 0), 0);
-      document.getElementById('admin-kpi-orders').textContent = orders.length;
-      document.getElementById('admin-kpi-revenue').textContent = formatBRL(revenue);
-      document.getElementById('admin-kpi-items').textContent = menuItems.length;
-      document.getElementById('admin-kpi-users').textContent = users.length;
-
-      if (adminSubTab === 'orders') renderAdminOrders();
-      if (adminSubTab === 'menu') renderAdminMenuManager();
-      if (adminSubTab === 'settings') loadSettingsForm();
-      if (adminSubTab === 'users') renderAdminUsers();
-    }
-
-    function renderAdminOrders() {
-      const filter = document.getElementById('admin-order-status-filter').value;
-      const container = document.getElementById('admin-orders-list');
-      const filtered = filter === 'ALL' ? orders : orders.filter((o) => o.status === filter);
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="col-span-full bg-white border border-[#e5e2da] rounded-2xl p-8 text-center text-sm text-slate-500">Nenhum pedido encontrado neste status.</div>';
-        return;
-      }
-
-      const statuses = ['Novo', 'Em Preparo', 'Saiu para Entrega', 'Concluído', 'Cancelado'];
-
-      container.innerHTML = filtered
-        .map(
-          (ord) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-extrabold text-[#db2777]">${ord.id}</span>
-                  <span class="text-xs text-slate-400">${ord.createdAt}</span>
-                </div>
-                <h4 class="font-extrabold text-base text-[#16261d]">${ord.customerName}</h4>
-                <p class="text-xs text-slate-600">${ord.customerEmail} ${ord.customerPhone ? '• ' + ord.customerPhone : ''}</p>
-              </div>
-              <select
-                onchange="updateOrderStatus('${ord.id}', this.value)"
-                class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-extrabold bg-[#faf9f6]"
-              >
-                ${statuses.map((st) => `<option value="${st}" ${st === ord.status ? 'selected' : ''}>${st}</option>`).join('')}
-              </select>
-            </div>
-
-            <ul class="text-xs text-slate-700 space-y-1.5 bg-[#faf9f6] p-3 rounded-xl border border-[#e5e2da]">
-              ${ord.items
-                .map((i) => {
-                  const rem = i.removed && i.removed.length ? ` <span class="text-rose-600 font-bold">[Sem: ${i.removed.join(', ')}]</span>` : '';
-                  const ext = i.extras && i.extras.length ? ` <span class="text-[#15803d] font-bold">[+ ${i.extras.map((e) => e.name).join(', ')}]</span>` : '';
-                  const obs = i.note ? ` <span class="text-amber-700 italic">(${i.note})</span>` : '';
-                  return `<li>• <strong>${i.qty}x ${i.name}</strong>${rem}${ext}${obs}</li>`;
-                })
-                .join('')}
-            </ul>
-
-            <div class="text-xs text-slate-600 space-y-0.5">
-              <div><strong>Recebimento:</strong> ${ord.deliveryMode} ${ord.address ? '— ' + ord.address + ' (' + ord.neighborhood + ')' : ''}</div>
-              <div><strong>Pagamento:</strong> ${ord.paymentMethod} ${ord.changeFor ? '(Troco p/ ' + ord.changeFor + ')' : ''}</div>
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-              <span class="font-extrabold text-base text-[#15803d]">Total: ${formatBRL(ord.total)}</span>
-              <button
-                type="button"
-                onclick="copyTextToClipboard(formatOrderWhatsAppText(orders.find(x=>x.id==='${ord.id}')), 'Resumo do pedido copiado!')"
-                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
-              >
-                <i class="fa-regular fa-copy mr-1"></i> Copiar Resumo
-              </button>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function updateOrderStatus(orderId, newStatus) {
-      const ord = orders.find((o) => o.id === orderId);
-      if (!ord) return;
-      ord.status = newStatus;
-      writeStorage(KEYS.ORDERS, orders);
-      renderAdminView();
-      showToast(`Pedido ${orderId} atualizado para "${newStatus}".`);
-    }
-
-    function renderAdminMenuManager() {
-      // Extra ingredients
-      const extrasContainer = document.getElementById('admin-extra-ingredients-list');
-      extrasContainer.innerHTML = extraIngredients
-        .map(
-          (ext) => `
-          <div class="bg-[#faf9f6] border border-[#e5e2da] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-bold text-[#16261d]">${ext.name}</div>
-              <div class="font-extrabold text-[#15803d]">+${formatBRL(ext.price)}</div>
-            </div>
-            <button
-              type="button"
-              onclick="deleteExtraIngredient('${ext.id}')"
-              class="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
-              title="Remover adicional"
-            >
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          </div>
-        `
-        )
-        .join('');
-
-      // Menu items
-      const itemsContainer = document.getElementById('admin-menu-items-list');
-      itemsContainer.innerHTML = menuItems
-        .map(
-          (item) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-                <span class="text-[#db2777] uppercase">${item.category}</span>
-                <span class="px-2 py-0.5 rounded-full ${item.available ? 'bg-emerald-100 text-[#15803d]' : 'bg-rose-100 text-rose-700'}">
-                  ${item.available ? 'Disponível' : 'Indisponível'}
-                </span>
-              </div>
-              <h4 class="font-extrabold text-sm text-[#16261d] mt-1">${item.name}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">${item.subtitle || ''}</p>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-              <span class="font-extrabold text-sm text-[#15803d]">${formatBRL(item.price)}</span>
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="toggleDishAvailability('${item.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
-                >
-                  ${item.available ? 'Pausar' : 'Ativar'}
-                </button>
-                <button
-                  type="button"
-                  onclick="editAdminDish('${item.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-pink-50 hover:bg-pink-100 text-xs font-bold text-[#db2777] cursor-pointer"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteAdminDish('${item.id}')"
-                  class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 cursor-pointer"
-                >
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function saveAdminDish(e) {
-      e.preventDefault();
-      const editId = document.getElementById('dish-edit-id').value;
-      const name = document.getElementById('dish-name').value.trim();
-      const category = document.getElementById('dish-category').value;
-      const price = parseFloat(document.getElementById('dish-price').value) || 0;
-      const subtitle = document.getElementById('dish-subtitle').value.trim();
-      const available = document.getElementById('dish-available').checked;
-      const highlight = document.getElementById('dish-highlight').checked;
-      const removableRaw = document.getElementById('dish-removable').value.trim();
-      const removable = removableRaw
-        ? removableRaw.split(',').map((s) => s.trim()).filter(Boolean)
-        : (DEFAULT_REMOVABLES_BY_CAT[category] || ['Cebola', 'Alho']);
-
-      if (editId) {
-        const idx = menuItems.findIndex((m) => m.id === editId);
-        if (idx >= 0) {
-          menuItems[idx] = { ...menuItems[idx], name, category, price, subtitle, available, highlight, removable };
-          showToast(`Item "${name}" atualizado!`);
-        }
-      } else {
-        menuItems.unshift({
-          id: 'item-' + Date.now(),
-          name,
-          category,
-          price,
-          subtitle,
-          available,
-          highlight,
-          removable
-        });
-        showToast(`Item "${name}" adicionado ao cardápio!`);
-      }
-
-      writeStorage(KEYS.MENU, menuItems);
-      resetAdminDishForm();
-      renderAdminView();
-    }
-
-    function editAdminDish(id) {
-      const item = menuItems.find((m) => m.id === id);
-      if (!item) return;
-      document.getElementById('dish-edit-id').value = item.id;
-      document.getElementById('dish-name').value = item.name;
-      document.getElementById('dish-category').value = item.category;
-      document.getElementById('dish-price').value = item.price;
-      document.getElementById('dish-subtitle').value = item.subtitle || '';
-      document.getElementById('dish-removable').value = (item.removable || []).join(', ');
-      document.getElementById('dish-available').checked = Boolean(item.available);
-      document.getElementById('dish-highlight').checked = Boolean(item.highlight);
-      document.getElementById('admin-dish-form-title').textContent = `Editando: ${item.name}`;
-      document.getElementById('admin-dish-form').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function resetAdminDishForm() {
-      document.getElementById('dish-edit-id').value = '';
-      document.getElementById('dish-name').value = '';
-      document.getElementById('dish-price').value = '';
-      document.getElementById('dish-subtitle').value = '';
-      document.getElementById('dish-removable').value = '';
-      document.getElementById('dish-available').checked = true;
-      document.getElementById('dish-highlight').checked = false;
-      document.getElementById('admin-dish-form-title').textContent = 'Adicionar Novo Item ao Menu';
-    }
-
-    function toggleDishAvailability(id) {
-      const item = menuItems.find((m) => m.id === id);
-      if (!item) return;
-      item.available = !item.available;
-      writeStorage(KEYS.MENU, menuItems);
-      renderAdminView();
-      showToast(`${item.name} marcado como ${item.available ? 'disponível' : 'indisponível'}.`);
-    }
-
-    function deleteAdminDish(id) {
-      menuItems = menuItems.filter((m) => m.id !== id);
-      writeStorage(KEYS.MENU, menuItems);
-      renderAdminView();
-      showToast('Item removido do cardápio.');
-    }
-
-    function addExtraIngredient(e) {
-      e.preventDefault();
-      const name = document.getElementById('extra-ing-name').value.trim();
-      const price = parseFloat(document.getElementById('extra-ing-price').value) || 0;
-      if (!name) return;
-      extraIngredients.push({ id: 'ext-' + Date.now(), name, price });
-      writeStorage(KEYS.EXTRAS, extraIngredients);
-      document.getElementById('extra-ing-name').value = '';
-      document.getElementById('extra-ing-price').value = '';
-      renderAdminView();
-      showToast(`Adicional "${name}" salvo!`);
-    }
-
-    function deleteExtraIngredient(id) {
-      extraIngredients = extraIngredients.filter((e) => e.id !== id);
-      writeStorage(KEYS.EXTRAS, extraIngredients);
-      renderAdminView();
-      showToast('Ingrediente extra removido.');
-    }
-
-    function loadSettingsForm() {
-      document.getElementById('cfg-allow-delivery').checked = Boolean(storeSettings.allowDelivery);
-      document.getElementById('cfg-allow-pickup').checked = Boolean(storeSettings.allowPickup);
-      document.getElementById('cfg-default-fee').value = storeSettings.defaultDeliveryFee ?? 8;
-      document.getElementById('cfg-min-order').value = storeSettings.minOrderAmount ?? 0;
-      document.getElementById('cfg-neighborhood-fees').value = storeSettings.neighborhoodFeesText || '';
-      document.getElementById('cfg-pay-pix').checked = Boolean(storeSettings.payPix);
-      document.getElementById('cfg-pay-card').checked = Boolean(storeSettings.payCard);
-      document.getElementById('cfg-pay-cash').checked = Boolean(storeSettings.payCash);
-      document.getElementById('cfg-pix-key').value = storeSettings.pixKey || '';
-      document.getElementById('cfg-whatsapp').value = storeSettings.whatsappNumber || '';
-    }
-
-    function saveStoreSettings(e) {
-      e.preventDefault();
-      storeSettings = {
-        allowDelivery: document.getElementById('cfg-allow-delivery').checked,
-        allowPickup: document.getElementById('cfg-allow-pickup').checked,
-        defaultDeliveryFee: parseFloat(document.getElementById('cfg-default-fee').value) || 0,
-        minOrderAmount: parseFloat(document.getElementById('cfg-min-order').value) || 0,
-        neighborhoodFeesText: document.getElementById('cfg-neighborhood-fees').value.trim(),
-        payPix: document.getElementById('cfg-pay-pix').checked,
-        payCard: document.getElementById('cfg-pay-card').checked,
-        payCash: document.getElementById('cfg-pay-cash').checked,
-        pixKey: document.getElementById('cfg-pix-key').value.trim(),
-        whatsappNumber: document.getElementById('cfg-whatsapp').value.trim()
-      };
-      writeStorage(KEYS.SETTINGS, storeSettings);
-      showToast('Configurações de entrega, pagamento e WhatsApp salvas!');
-    }
-
-    function renderAdminUsers() {
-      const container = document.getElementById('admin-users-list');
-      container.innerHTML = users
-        .map(
-          (u) => `
-          <div class="bg-white border border-[#e5e2da] rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
-                u.role === 'admin' ? 'bg-emerald-100 text-[#15803d]' : 'bg-pink-100 text-[#db2777]'
-              }">${u.role === 'admin' ? 'Administrador' : 'Cliente'}</span>
-              <h4 class="font-extrabold text-sm text-[#16261d] mt-1">${u.name}</h4>
-              <p class="text-xs text-slate-600">${u.email}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                onclick="resetAccountPassword('${u.id}')"
-                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold cursor-pointer"
-                title="Redefinir senha para 1234"
-              >
-                Reset Senha (1234)
-              </button>
-              ${
-                u.email !== session.email
-                  ? `<button
-                      type="button"
-                      onclick="removeAccount('${u.id}')"
-                      class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
-                    >
-                      <i class="fa-solid fa-trash"></i>
-                    </button>`
-                  : ''
-              }
-            </div>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    function addOrAuthorizeAccount(e) {
-      e.preventDefault();
-      const email = document.getElementById('usr-email').value.trim().toLowerCase();
-      const name = document.getElementById('usr-name').value.trim();
-      const role = document.getElementById('usr-role').value;
-      const pwd = document.getElementById('usr-password').value;
-
-      const idx = users.findIndex((u) => u.email.toLowerCase() === email);
-      if (idx >= 0) {
-        users[idx] = { ...users[idx], name, role, passwordHash: encodePassword(pwd), active: true };
-        showToast(`Acesso atualizado para ${email} (${role}).`);
-      } else {
-        users.unshift({
-          id: 'u-' + Date.now(),
-          name,
-          email,
-          role,
-          passwordHash: encodePassword(pwd),
-          active: true
-        });
-        showToast(`E-mail ${email} autorizado como ${role}!`);
-      }
-
-      writeStorage(KEYS.USERS, users);
-      document.getElementById('usr-email').value = '';
-      document.getElementById('usr-name').value = '';
-      document.getElementById('usr-password').value = '';
-      renderAdminView();
-    }
-
-    function resetAccountPassword(userId) {
-      const u = users.find((x) => x.id === userId);
-      if (!u) return;
-      u.passwordHash = encodePassword('1234');
-      writeStorage(KEYS.USERS, users);
-      showToast(`Senha de ${u.email} redefinida para "1234".`);
-    }
-
-    function removeAccount(userId) {
-      users = users.filter((x) => x.id !== userId);
-      writeStorage(KEYS.USERS, users);
-      renderAdminView();
-      showToast('Conta removida.');
-    }
-
-    // Boot application
+// ... existing code ...
+    // Boot application & PWA Mobile support
+    setupPWA();
     initStores();
     renderShell();
   </script>

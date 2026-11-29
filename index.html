@@ -7,10 +7,7 @@
   <meta name="description" content="Menu inteligente, pedidos e CRM da Marmitas Fit da Nanda." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Marmitas Nanda" />
-  <link id="dynamic-manifest-link" rel="manifest" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
   <title>Menu Inteligente &amp; CRM — Marmitas Fit da Nanda</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -136,7 +133,7 @@
 
         <button
           type="button"
-          onclick="triggerNativeOrModalInstall()"
+          onclick="openInstallModal()"
           class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-sm transition cursor-pointer"
         >
           <i class="fa-solid fa-mobile-screen-button"></i>
@@ -171,35 +168,6 @@
   </header>
 
   <div
-    id="pwa-install-banner"
-    class="bg-emerald-950 text-white border-b border-emerald-700 px-4 py-2.5"
-  >
-    <div class="max-w-7xl mx-auto px-0 sm:px-2 lg:px-4 flex items-center justify-between gap-3 flex-wrap text-xs sm:text-sm">
-      <div class="flex items-center gap-2.5">
-        <i class="fa-brands fa-chrome text-emerald-300 text-base"></i>
-        <span><strong>Coloque no ecrã do telemóvel</strong> para abrir como aplicação no Chrome num toque.</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          onclick="triggerNativeOrModalInstall()"
-          class="bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold px-3.5 py-1.5 rounded-lg cursor-pointer"
-        >
-          Adicionar ao Ecrã
-        </button>
-        <button
-          type="button"
-          onclick="dismissInstallBanner()"
-          class="text-emerald-200 hover:text-white px-2 py-1 cursor-pointer"
-          aria-label="Fechar faixa"
-        >
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div
     id="toast-banner"
     class="fixed bottom-24 lg:bottom-6 right-4 z-50 hidden max-w-sm bg-[var(--brand-dark)] text-white border-l-4 border-[var(--brand-accent)] px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm"
   >
@@ -219,7 +187,7 @@
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
-            onclick="triggerNativeOrModalInstall()"
+            onclick="openInstallModal()"
             class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer"
           >
             <i class="fa-solid fa-mobile-screen-button"></i>
@@ -473,4 +441,143 @@
           </div>
 
           <div>
-            <label class="block text-xs font-
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Forma de Pagamento</label>
+            <select id="checkout-payment" onchange="togglePaymentDetails()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold"></select>
+          </div>
+
+          <div id="pix-payment-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs">
+            <p class="font-bold text-emerald-950">Chave PIX da Nanda:</p>
+            <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-lg border border-emerald-200">
+              <span id="display-pix-key" class="font-mono font-bold text-slate-800 break-all"></span>
+              <button type="button" onclick="copyPixKey()" class="text-[var(--brand-primary)] font-extrabold shrink-0 cursor-pointer">Copiar</button>
+            </div>
+          </div>
+
+          <div id="cash-change-box" class="hidden">
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Troco para quanto? (R$)</label>
+            <input type="text" id="checkout-change" placeholder="Ex.: R$ 50,00 ou Não precisa de troco" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="bg-[#faf9f6] border border-[var(--brand-border)] rounded-xl p-3.5 space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal</span>
+              <span id="summary-subtotal" class="font-bold">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Taxa de entrega</span>
+              <span id="summary-delivery" class="font-bold">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-[var(--brand-dark)] pt-1.5 border-t border-slate-200">
+              <span>Total</span>
+              <span id="summary-total" class="text-[var(--brand-primary)]">R$ 0,00</span>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Concluir &amp; Enviar no WhatsApp</span>
+          </button>
+        </form>
+      </section>
+
+      <section id="client-tab-orders" class="hidden bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold">Os Meus Pedidos</h2>
+        <div id="client-orders-list" class="space-y-3"></div>
+      </section>
+
+      <section id="client-tab-feedback" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="submitClientFeedback(event)" class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand-accent)]">Fale com a Nanda</span>
+              <h2 class="text-lg font-extrabold">Sugestões &amp; Agradecimentos</h2>
+              <p class="text-xs text-slate-600">Deixe o seu elogio, agradeça pelo capricho ou sugira novos sabores e melhorias.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipo de Mensagem</label>
+                <select id="fb-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                  <option value="Agradecimento / Elogio">💖 Agradecimento / Elogio</option>
+                  <option value="Sugestão de Novo Sabor">🥗 Sugestão de Novo Sabor</option>
+                  <option value="Sugestão de Melhoria">💡 Sugestão de Melhoria</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Avaliação (1 a 5 estrelas)</label>
+                <select id="fb-rating" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+                  <option value="5">⭐⭐⭐⭐⭐ (5 - Excelente)</option>
+                  <option value="4">⭐⭐⭐⭐ (4 - Muito bom)</option>
+                  <option value="3">⭐⭐⭐ (3 - Bom)</option>
+                  <option value="2">⭐⭐ (2 - Razoável)</option>
+                  <option value="1">⭐ (1 - Pode melhorar)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">A Sua Mensagem *</label>
+              <textarea
+                id="fb-message"
+                rows="4"
+                required
+                placeholder="Escreva aqui o seu agradecimento ou ideia de prato..."
+                class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[var(--brand-primary)]"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 rounded-xl bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-extrabold text-sm transition cursor-pointer"
+            >
+              Enviar Mensagem
+            </button>
+          </form>
+
+          <div class="space-y-4">
+            <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold">As Suas Mensagens e Respostas da Nanda</h3>
+              <div id="client-my-feedback-list" class="space-y-2.5 max-h-60 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <div class="bg-[#16261d] text-white rounded-2xl p-5 shadow-sm space-y-3">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Para Empresas &amp; Equipas</span>
+              <h3 class="text-base font-extrabold">Pacotes Corporativos Disponíveis</h3>
+              <div id="client-packages-showcase" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="client-public-wall-section" class="bg-white border border-[var(--brand-border)] rounded-2xl p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold">Mural de Clientes &amp; Agradecimentos</h3>
+          <div id="client-public-wall-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN & CRM PORTAL -->
+    <div id="admin-portal" class="hidden space-y-6">
+      <div class="bg-white border border-[var(--brand-border)] rounded-2xl p-3 shadow-sm overflow-x-auto custom-scroll">
+        <div id="admin-tabs-bar" class="flex gap-1.5 min-w-max">
+          <button type="button" data-admintab="crm" onclick="switchAdminTab('crm')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-address-book mr-1"></i>CRM Clientes &amp; Leads
+          </button>
+          <button type="button" data-admintab="orders" onclick="switchAdminTab('orders')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-clipboard-list mr-1"></i>Pedidos &amp; Recibos
+          </button>
+          <button type="button" data-admintab="menu" onclick="switchAdminTab('menu')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-utensils mr-1"></i>Ementa &amp; Ingredientes
+          </button>
+          <button type="button" data-admintab="packages" onclick="switchAdminTab('packages')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-building mr-1"></i>Pacotes Empresas
+          </button>
+          <button type="button" data-admintab="campaigns" onclick="switchAdminTab('campaigns')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-brands fa-whatsapp mr-1"></i>Propostas &amp; Propagandas
+          </button>
+          <button type="button" data-admintab="layout" onclick="switchAdminTab('layout')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+            <i class="fa-solid fa-palette mr-1"></i>Mudar Layout
+          </button>
+          <button type="button" data-admintab="settings" onclick="switchAdminTab('settings')" class="admin-tab-btn px-3
